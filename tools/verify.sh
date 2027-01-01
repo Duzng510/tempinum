@@ -1,0 +1,221 @@
+#!/usr/bin/env bash
+# The single gate (spec §5): reports only, never modifies the tree (L02).
+set -uo pipefail
+export LC_ALL=C
+
+CHECKS=(preconditions "registry shape" typecheck "unit tests" "secret scan" "token law" "vite build" "bundle sizes" "gate writes nothing")
+
+gate_aborted() {
+  printf 'FAIL  %s\nGATE: FAIL (1 check(s) failed, 0 pass, 0 skip)\n' "$1"
+  exit 1
+}
+
+command -v git >/dev/null 2>&1 || gate_aborted "git absent — the gate reads tracked files and the git index"
+root=$(git rev-parse --show-toplevel 2>/dev/null) || gate_aborted "not inside a git work tree"
+cd "$root" || gate_aborted "cannot enter the work tree root"
+
+pass=0
+fail=0
+skip=0
+
+emit() {
+  case $1 in
+    PASS) pass=$((pass + 1)) ;;
+    FAIL) fail=$((fail + 1)) ;;
+    SKIP) skip=$((skip + 1)) ;;
+  esac
+  printf '%s  %s\n' "$1" "$2"
+}
+
+detail() { printf '%s\n' "$1" | sed '/^[[:space:]]*$/d; s/^/      /'; }
+
+if ! git rev-parse -q --verify HEAD >/dev/null 2>&1; then
+  for check in "${CHECKS[@]}"; do printf 'SKIP  %s (pre-init)\n' "$check"; done
+  printf 'GATE: SKIP (pre-init)\n'
+  exit 2
+fi
+
+WORK=$(mktemp -d) || gate_aborted "no scratch directory for command output"
+trap 'rm -rf "$WORK"' EXIT
+git status --porcelain >"$WORK/tree.before"
+
+row_status() {
+  awk -F'|' -v id="$1" '
+    function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
+    substr($0, 1, 1) == "|" && trim($2) == id { print trim($4); exit }
+  ' docs/TASKS.md 2>/dev/null
+}
+
+# A step measures only once its owning registry row is DONE; until then the row id is the reason.
+should_measure() {
+  local status
+  status=$(row_status "$2")
+  if [[ -z $status ]]; then
+    emit FAIL "$1 — docs/TASKS.md has no $2 row (orphan deliverable)"
+    return 1
+  fi
+  if [[ $status != DONE ]]; then
+    emit SKIP "$1 ($2 chưa DONE)"
+    return 1
+  fi
+  return 0
+}
+
+run_owned() {
+  local name=$1 row=$2 log rc=0
+  shift 2
+  should_measure "$name" "$row" || return 0
+  log="$WORK/$(printf '%s' "$name" | tr ' ' '-').log"
+  "$@" >"$log" 2>&1 || rc=$?
+  if (( rc == 0 )); then
+    emit PASS "$name"
+  else
+    emit FAIL "$name — exit $rc"
+    detail "$(tail -n 8 "$log")"
+  fi
+}
+
+# 1. preconditions — a broken precondition is a failure, never a skip.
+absent=()
+command -v node >/dev/null 2>&1 || absent+=("node")
+command -v npm >/dev/null 2>&1 || absent+=("npm")
+git ls-files --error-unmatch -- package-lock.json >/dev/null 2>&1 ||
+  absent+=("package-lock.json in the git index (L18; a copy on disk is not enough)")
+[[ -d node_modules ]] || absent+=("node_modules (run npm ci)")
+if (( ${#absent[@]} == 0 )); then
+  emit PASS "preconditions (node $(node -v), npm $(npm -v))"
+else
+  emit FAIL "preconditions — absent: ${absent[*]}"
+fi
+
+# 2. registry shape — docs/TASKS.md is the only source of Status; the gate never infers it from files.
+registry_problems=$(awk -F'|' '
+  function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
+  substr($0, 1, 1) != "|" { next }
+  {
+    id = trim($2); task = trim($3); status = trim($4); notes = trim($5)
+    if (!header) {
+      if (id == "ID" && task == "Task" && status == "Status" && notes == "Notes/PR") { header = 1; next }
+      if (id ~ /^:?-{2,}$/) { next }
+      printf "the first table is not the registry: header reads \"%s|%s|%s|%s\"\n", id, task, status, notes
+      next
+    }
+    if (id ~ /^:?-{2,}$/) { next }
+    if (NF - 2 != 4) { printf "row \"%s\" has %d columns, the registry has exactly 4\n", id, NF - 2; next }
+    if (status != "TODO" && status != "DOING" && status != "DONE" && status != "DROPPED")
+      printf "row %s has Status \"%s\", outside {TODO, DOING, DONE, DROPPED}\n", id, status
+    if (status == "DONE" && notes !~ /^PR #[0-9]+$/ && notes !~ /^@ [0-9a-f]+$/)
+      printf "row %s is DONE without a PR #N (or @ sha) proof in Notes/PR\n", id
+  }
+  END { if (!header) print "docs/TASKS.md carries no ID|Task|Status|Notes/PR table" }
+' docs/TASKS.md 2>/dev/null)
+
+task_doc_problems=""
+if [[ -d docs/tasks ]]; then
+  for doc in docs/tasks/*.md; do
+    [[ -e $doc ]] || continue
+    stem=$(basename "$doc" .md)
+    if [[ ! $stem =~ ^T[0-9]{3}-.+$ ]]; then
+      task_doc_problems+="task doc $stem is not named TNNN-<slug>.md"$'\n'
+      continue
+    fi
+    if [[ -z $(row_status "${stem:0:4}") ]]; then
+      task_doc_problems+="task doc $stem has no ${stem:0:4} row in docs/TASKS.md"$'\n'
+    fi
+  done
+fi
+
+if [[ -z $registry_problems && -z $task_doc_problems ]]; then
+  emit PASS "registry shape ($(grep -c '^| T[0-9][0-9][0-9] |' docs/TASKS.md) rows, 4 columns)"
+else
+  emit FAIL "registry shape"
+  detail "${registry_problems}
+${task_doc_problems}"
+fi
+
+# 3-4. project checks
+run_owned "typecheck" T001 npm run typecheck
+run_owned "unit tests" T006 npm run test
+
+# 5. secret / machine-path scan — full tracked content plus sensitive names in the git index (L15/L17).
+secret_patterns=(
+  'AKIA[0-9A-Z]{16}'
+  'gh[pousr]_[A-Za-z0-9]{36,}'
+  'xox[baprs]-[0-9A-Za-z]{10,}'
+  'AIza[0-9A-Za-z_-]{35}'
+  '(sk|rk)_(live|test)_[0-9A-Za-z]{20,}'
+  '-----BEGIN [A-Z ]*PRIVATE KEY-----'
+  '/(home|Users|private|Volumes|tmp)/[A-Za-z0-9._-]{2,}/'
+  '(^|[^[:alnum:]])[A-Za-z]:[/\\][A-Za-z0-9._-]{2,}[/\\]'
+  '(secr[e]t|passwor[d]|api[_ -]?key|access[_ -]?token|client[_ -]?secret|auth[_ -]?token)[[:space:]]*[:=][[:space:]]*[^[:space:]]{0,2}[A-Za-z0-9+/.=_-]{16,}'
+)
+content_hits=$(git ls-files -z | xargs -0 -r grep -IEHn "${secret_patterns[@]/#/-e}" 2>/dev/null | head -n 20)
+name_hits=$(git ls-files | grep -E '(^|/)\.env($|\.|[^A-Za-z0-9])|(^|/)local\.properties$|\.jks$|\.keystore$')
+tracked_count=$(git ls-files | grep -c .)
+
+if [[ -z $content_hits && -z $name_hits ]]; then
+  emit PASS "secret scan ($tracked_count tracked files, sensitive index names clear)"
+else
+  emit FAIL "secret scan"
+  detail "content matches:
+$content_hits"
+  detail "sensitive file names in the git index:
+$name_hits"
+fi
+
+# 6. token-parity law (spec §5): no --* use outside @theme in src/, no inline hex in a component.
+check_tokens() {
+  local declared used undeclared hex
+  declared=$(awk '
+    started && /^[ \t]*}/ { started = 0 }
+    started && match($0, /^[ \t]*--[A-Za-z0-9-]+[ \t]*:/) {
+      name = substr($0, RSTART, RLENGTH); gsub(/[ \t:]/, "", name); sub(/^--/, "", name); print name
+    }
+    /@theme/ { started = 1 }
+  ' src/index.css 2>/dev/null | sort -u | grep .)
+  used=$(grep -rhoE 'var\(--[A-Za-z0-9-]+' src --include='*.css' --include='*.ts' --include='*.tsx' 2>/dev/null |
+    sed 's/^var(--//' | sort -u | grep .)
+  undeclared=$(comm -23 <(printf '%s\n' "$used") <(printf '%s\n' "$declared") | grep .)
+  hex=$(grep -rnE '#[0-9a-fA-F]{3,8}\b' src --include='*.tsx' 2>/dev/null)
+  if [[ -z $undeclared && -z $hex ]]; then
+    emit PASS "token law ($(printf '%s\n' "$declared" | grep -c .) declared tokens)"
+  else
+    emit FAIL "token law"
+    detail "tokens used outside @theme: --$(printf '%s' "$undeclared" | sed $'s/\n/, --/')"
+    detail "inline hex in .tsx:
+$hex"
+  fi
+}
+if should_measure "token law" T004; then check_tokens; fi
+
+# 7-8. build, then per-chunk measurement with no threshold invented (L25).
+run_owned "vite build" T001 npm run build
+
+emit SKIP "bundle sizes (chưa đo)"
+if [[ -f "$WORK/vite-build.log" ]]; then
+  build_sizes=$(grep -E '^dist/.*[kMG]B' "$WORK/vite-build.log")
+  if [[ -n $build_sizes ]]; then
+    detail "measured, no threshold set yet:
+$build_sizes"
+  else
+    detail "the build printed no chunk lines to measure"
+  fi
+else
+  detail "no build output to measure (the vite build step did not run)"
+fi
+
+# 9. self-check: the gate cannot certify a tree it rewrote.
+git status --porcelain >"$WORK/tree.after"
+if cmp -s "$WORK/tree.before" "$WORK/tree.after"; then
+  emit PASS "gate writes nothing"
+else
+  emit FAIL "gate writes nothing — the tree changed during the run"
+  detail "$(diff -u "$WORK/tree.before" "$WORK/tree.after" | tail -n +3)"
+fi
+
+if (( fail > 0 )); then
+  printf 'GATE: FAIL (%d check(s) failed, %d pass, %d skip)\n' "$fail" "$pass" "$skip"
+  exit 1
+fi
+printf 'GATE: PASS (%d pass, %d skip)\n' "$pass" "$skip"
+exit 0

@@ -1,0 +1,25 @@
+name: gate
+
+# No on.pull_request.paths filter: this workflow carries the required check `verify`,
+# so a path filter would leave docs-only PRs waiting for a status that never reports.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: bash tools/verify.sh
