@@ -157,9 +157,9 @@ if [[ -z $content_hits && -z $name_hits ]]; then
   emit PASS "secret scan ($tracked_count tracked files, sensitive index names clear)"
 else
   emit FAIL "secret scan"
-  detail "content matches:
+  [[ -n $content_hits ]] && detail "content matches:
 $content_hits"
-  detail "sensitive file names in the git index:
+  [[ -n $name_hits ]] && detail "sensitive file names in the git index:
 $name_hits"
 fi
 
@@ -181,8 +181,8 @@ check_tokens() {
     emit PASS "token law ($(printf '%s\n' "$declared" | grep -c .) declared tokens)"
   else
     emit FAIL "token law"
-    detail "tokens used outside @theme: --$(printf '%s' "$undeclared" | sed $'s/\n/, --/')"
-    detail "inline hex in .tsx:
+    [[ -n $undeclared ]] && detail "$(printf '%s\n' "$undeclared" | sed 's/^/token used outside @theme: --/')"
+    [[ -n $hex ]] && detail "inline hex in .tsx:
 $hex"
   fi
 }
