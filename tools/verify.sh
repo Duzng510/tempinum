@@ -96,11 +96,11 @@ registry_problems=$(awk -F'|' '
     id = trim($2); task = trim($3); status = trim($4); notes = trim($5)
     if (!header) {
       if (id == "ID" && task == "Task" && status == "Status" && notes == "Notes/PR") { header = 1; next }
-      if (id ~ /^:?-{2,}$/) { next }
+      if (id ~ /^[-: ]+$/) { next }
       printf "the first table is not the registry: header reads \"%s|%s|%s|%s\"\n", id, task, status, notes
       next
     }
-    if (id ~ /^:?-{2,}$/) { next }
+    if (id ~ /^[-: ]+$/) { next }
     if (NF - 2 != 4) { printf "row \"%s\" has %d columns, the registry has exactly 4\n", id, NF - 2; next }
     if (status != "TODO" && status != "DOING" && status != "DONE" && status != "DROPPED")
       printf "row %s has Status \"%s\", outside {TODO, DOING, DONE, DROPPED}\n", id, status
