@@ -278,9 +278,9 @@ Mỗi dòng `chưa chốt / chờ owner` ở bảng dưới là một **mục m�
 | Device-or-emulator smoke (profile `Mobile / embedded`: manual device note) | **mục mở** — chỉ đóng khi smoke chạy thật trên máy và bằng chứng nằm trong task doc T016; máy dev hiện không có SDK/device |
 | Release signing                                  | `build-apk.yml` chỉ có `assembleDebug` — chưa có bước ký release, chưa có tên secret. Recorded gap, đừng bịa tên `SECRETS_*` |
 | Nơi viết cảnh báo `app-debug.apk`                | "release notes của artifact" chưa có nhà — chốt: `README.md` §Build hoặc body của artifact job |
-| Exit code thật của `tools/verify.sh`             | **chưa đo** — contract §5 cấp `0`/`1`/`2`; script chỉ có từ T002, chạy thật rồi chốt số |
+| Exit code thật của `tools/verify.sh`             | **đã đo 2027-01-01 (T002)** — `GATE: PASS` → `0`, `GATE: FAIL` → `1`, `GATE: SKIP (pre-init)` → `2`, đọc `$?` bằng redirection chứ không qua pipe |
 | Linter cho `src/`                                | **chưa có** — hồ sơ `UI app (web / desktop)` đòi `lint` trong gate minimum; thêm linter cần "yes" của owner (L18) — mục mở, không nằm lại như dòng treo vĩnh viễn |
-| Bundle-size budget                               | **chưa đo** / threshold chờ owner — gate in số đo rồi `SKIP (chưa đo)` (L25) |
+| Bundle-size budget                               | gate đã in số đo mỗi run ở bước `bundle sizes` (T002) — threshold vẫn **chờ owner** nên check giữ `SKIP (chưa đo)` (L25) |
 | `allowWhileIdle` sống qua Doze                   | **chưa đo trên thiết bị**            |
 | Trần số slot + số alert mỗi ngày                 | **chưa chốt / chờ owner**            |
 | Giờ của 12 bloc hai template                     | **chưa chốt / chờ owner**            |

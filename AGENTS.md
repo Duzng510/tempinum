@@ -35,7 +35,7 @@ Vite + React 19 + TypeScript 7 (no compiler API, no tsserver), Tailwind CSS v4, 
 
 ## Commands
 
-- `bash tools/verify.sh` — the single gate; verdict line `GATE: ...`, exit 0/1/2. (Script lands with T002.)
+- `bash tools/verify.sh` — the single gate; the check list lives in the script, the verdict is the last line (`GATE: PASS (…)`, `GATE: FAIL (…)`, `GATE: SKIP (pre-init)`), exits 0/1/2 measured 2027-01-01.
 - `npm ci` — install from the committed lockfile.
 - `npm run dev` — Vite dev server.
 - `npm run build` — production build to `dist/`.
