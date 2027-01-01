@@ -64,9 +64,11 @@ should_measure() {
 run_owned() {
   local name=$1 row=$2 log rc=0
   shift 2
+  LAST_RC=0
   should_measure "$name" "$row" || return 0
   log="$WORK/$(printf '%s' "$name" | tr ' ' '-').log"
   "$@" >"$log" 2>&1 || rc=$?
+  LAST_RC=$rc                     # a later step that measures this command's artifact must not read a stale tree
   if (( rc == 0 )); then
     emit PASS "$name"
   else
@@ -188,20 +190,84 @@ $hex"
 }
 if should_measure "token law" T004; then check_tokens; fi
 
-# 7-8. build, then per-chunk measurement with no threshold invented (L25).
-run_owned "vite build" T001 npm run build
+# 7-8. build, then the bundle measurement against the caps the owner set (L25).
+sum_groups() {
+  awk '
+    $2 == "total" { next }
+    {
+      total += $1
+      if ($2 ~ /\.(woff2?|ttf|otf|eot)$/) fonts += $1
+      else if ($2 ~ /\.css$/) css += $1
+      else if ($2 ~ /\.(m?js|cjs)$/) js += $1
+    }
+    END { printf "%d %d %d %d\n", fonts, css, js, total }
+  '
+}
 
-emit SKIP "bundle sizes (chưa đo)"
-if [[ -f "$WORK/vite-build.log" ]]; then
-  build_sizes=$(grep -E '^dist/.*[kMG]B' "$WORK/vite-build.log")
-  if [[ -n $build_sizes ]]; then
-    detail "measured, no threshold set yet:
-$build_sizes"
-  else
-    detail "the build printed no chunk lines to measure"
+cap_from_budget() {
+  sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p" tools/bundle-budget.json | head -n 1
+}
+
+check_bundle() {
+  local build_rc=$1 file_count sizes gzip_sizes fonts css js total
+  local cap_fonts cap_css cap_js cap_total over="" missing=()
+  if [[ ! -f tools/bundle-budget.json ]]; then
+    emit FAIL "bundle sizes — tools/bundle-budget.json absent (nothing to measure against)"
+    return
   fi
-else
-  detail "no build output to measure (the vite build step did not run)"
+  if (( build_rc != 0 )); then
+    emit FAIL "bundle sizes — no artifact to measure (vite build exited $build_rc)"
+    return
+  fi
+  if [[ ! -d dist ]]; then
+    emit FAIL "bundle sizes — dist/ absent after a passing build"
+    return
+  fi
+  cap_fonts=$(cap_from_budget fonts)
+  cap_css=$(cap_from_budget css)
+  cap_js=$(cap_from_budget js)
+  cap_total=$(cap_from_budget total)
+  [[ $cap_fonts =~ ^[0-9]+$ ]] || missing+=("fonts")
+  [[ $cap_css =~ ^[0-9]+$ ]] || missing+=("css")
+  [[ $cap_js =~ ^[0-9]+$ ]] || missing+=("js")
+  [[ $cap_total =~ ^[0-9]+$ ]] || missing+=("total")
+  if (( ${#missing[@]} > 0 )); then
+    emit FAIL "bundle sizes — tools/bundle-budget.json has no numeric cap for ${missing[*]}"
+    return
+  fi
+  file_count=$(find dist -type f | wc -l)
+  if (( file_count == 0 )); then
+    emit FAIL "bundle sizes — dist/ holds no files after a passing build"
+    return
+  fi
+  sizes=$(find dist -type f -exec wc -c {} + 2>/dev/null | sum_groups)
+  read -r fonts css js total <<<"$sizes"
+  over=""
+  (( fonts > cap_fonts )) && over+="fonts ${fonts} B over cap ${cap_fonts} B"$'\n'
+  (( css > cap_css )) && over+="css ${css} B over cap ${cap_css} B"$'\n'
+  (( js > cap_js )) && over+="js ${js} B over cap ${cap_js} B"$'\n'
+  (( total > cap_total )) && over+="total ${total} B over cap ${cap_total} B"$'\n'
+  local report="fonts ${fonts}/${cap_fonts} · css ${css}/${cap_css} · js ${js}/${cap_js} · total ${total}/${cap_total} raw B"
+  if [[ -z $over ]]; then
+    emit PASS "bundle sizes ($report)"
+  else
+    emit FAIL "bundle sizes ($report) — over cap"
+    detail "$over"
+  fi
+  if command -v gzip >/dev/null 2>&1; then
+    local gf gc gj gt
+    gzip_sizes=$(find dist -type f -exec sh -c 'printf "%s %s\n" "$(gzip -9 -c "$1" | wc -c)" "$1"' _ {} \; | sum_groups)
+    read -r gf gc gj gt <<<"$gzip_sizes"
+    detail "gzip -9 per file, information only: fonts ${gf} · css ${gc} · js ${gj} · all ${gt} B"
+  fi
+}
+
+LAST_RC=0
+run_owned "vite build" T001 npm run build
+build_rc=$LAST_RC
+
+if should_measure "bundle sizes" T001; then
+  check_bundle "$build_rc"
 fi
 
 # 9. self-check: the gate cannot certify a tree it rewrote.
