@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tempinum — Prototype Giao diện Material 3 (390×844)</title>
+
+  <!-- Be Vietnam Pro (self-hosted in production src/index.css) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            surface: 'var(--md-surface)',
+            'surface-lowest': 'var(--md-surface-lowest)',
+            'surface-low': 'var(--md-surface-low)',
+            'surface-container': 'var(--md-surface-container)',
+            'surface-high': 'var(--md-surface-high)',
+            'surface-highest': 'var(--md-surface-highest)',
+            outline: 'var(--md-outline)',
+            'outline-variant': 'var(--md-outline-variant)',
+            'on-surface': 'var(--md-on-surface)',
+            'on-surface-variant': 'var(--md-on-surface-variant)',
+            'on-surface-disabled': 'var(--md-on-surface-disabled)',
+            primary: 'var(--md-primary)',
+            'on-primary': 'var(--md-on-primary)',
+            'primary-container': 'var(--md-primary-container)',
+            'on-primary-container': 'var(--md-on-primary-container)',
+            secondary: 'var(--md-secondary)',
+            'on-secondary': 'var(--md-on-secondary)',
+            'secondary-container': 'var(--md-secondary-container)',
+            'on-secondary-container': 'var(--md-on-secondary-container)',
+            tertiary: 'var(--md-tertiary)',
+            'on-tertiary': 'var(--md-on-tertiary)',
+            'tertiary-container': 'var(--md-tertiary-container)',
+            'on-tertiary-container': 'var(--md-on-tertiary-container)',
+            error: 'var(--md-error)',
+            'error-container': 'var(--md-error-container)',
+            'on-error-container': 'var(--md-on-error-container)',
+            warning: 'var(--md-warning)',
+            'warning-container': 'var(--md-warning-container)',
+            'on-warning-container': 'var(--md-on-warning-container)',
+            success: 'var(--md-success)',
+            'success-container': 'var(--md-success-container)',
+            'on-success-container': 'var(--md-on-success-container)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+     * 1. AIRY MATERIAL 3 TOKENS (Light Default & Soft Elevated Slate Dark)
+     * ===================================================================== */
+    :root,
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-outer: #EBF0F6;
+      --md-surface: #F4F7FB;
+      --md-surface-lowest: #FFFFFF;
+      --md-surface-low: #EDF2F8;
+      --md-surface-container: #E5ECF4;
+      --md-surface-high: #DCE5F0;
+      --md-surface-highest: #CFDCEB;
+      --md-outline: #7A889B;
+      --md-outline-variant: #DCE4EE;
+      --md-on-surface: #1F2937;
+      --md-on-surface-variant: #556275;
+      --md-on-surface-disabled: #6B788B;
+
+      --md-primary: #1A6FD8;
+      --md-on-primary: #FFFFFF;
+      --md-primary-container: #E3F0FD;
+      --md-on-primary-container: #144A86;
+
+      --md-secondary: #1E827D;
+      --md-on-secondary: #FFFFFF;
+      --md-secondary-container: #E0F5F3;
+      --md-on-secondary-container: #0F524E;
+
+      --md-tertiary: #C26E1A;
+      --md-on-tertiary: #FFFFFF;
+      --md-tertiary-container: #FDF0DF;
+      --md-on-tertiary-container: #6E3A07;
+
+      --md-error: #C93B32;
+      --md-error-container: #FDECEB;
+      --md-on-error-container: #7D1E18;
+
+      --md-warning: #9A6700;
+      --md-warning-container: #FEF5D9;
+      --md-on-warning-container: #5C3D00;
+
+      --md-success: #1E7E52;
+      --md-success-container: #E3F6EC;
+      --md-on-success-container: #114E32;
+
+      --now-card-bg: linear-gradient(135deg, #E3F0FD 0%, #FFFFFF 100%);
+      --now-card-border: #C5DEF8;
+      --card-bg: #FFFFFF;
+      --nav-bg: #FFFFFF;
+      --sheet-bg: #FFFFFF;
+      --toast-bg: #FFFFFF;
+      --bezel-border: #D2DBE8;
+      --bezel-shadow: 0 24px 60px -20px rgba(31, 41, 55, 0.16), 0 4px 16px -4px rgba(31, 41, 55, 0.06);
+      --card-shadow: 0 1px 2px rgba(31, 41, 55, 0.04);
+      --m3-ease: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-outer: #161B24;
+      --md-surface-lowest: #181D26;
+      --md-surface: #1F2530;
+      --md-surface-low: #262D3B;
+      --md-surface-container: #2D3646;
+      --md-surface-high: #354052;
+      --md-surface-highest: #404D63;
+      --md-outline: #66758D;
+      --md-outline-variant: #3B4659;
+      --md-on-surface: #EDF2F8;
+      --md-on-surface-variant: #B6C2D4;
+      --md-on-surface-disabled: #8E9DB3;
+
+      --md-primary: #7BB9FA;
+      --md-on-primary: #0B3058;
+      --md-primary-container: #244B78;
+      --md-on-primary-container: #D8ECFF;
+
+      --md-secondary: #79D2CE;
+      --md-on-secondary: #0B3D3B;
+      --md-secondary-container: #204F4E;
+      --md-on-secondary-container: #D5F5F3;
+
+      --md-tertiary: #F4BE82;
+      --md-on-tertiary: #4D2B05;
+      --md-tertiary-container: #5C3F1E;
+      --md-on-tertiary-container: #FDEBD5;
+
+      --md-error: #F59B95;
+      --md-error-container: #5B282A;
+      --md-on-error-container: #FFE0DE;
+
+      --md-warning: #F2C96B;
+      --md-warning-container: #514019;
+      --md-on-warning-container: #FFF0C7;
+
+      --md-success: #7CE0AE;
+      --md-success-container: #1E4B39;
+      --md-on-success-container: #D6FBE6;
+
+      --now-card-bg: #263B59;
+      --now-card-border: #3B6294;
+      --card-bg: #262D3B;
+      --nav-bg: #2D3646;
+      --sheet-bg: #354052;
+      --toast-bg: #354052;
+      --bezel-border: #323C4D;
+      --bezel-shadow: 0 28px 64px -18px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      background: var(--bg-outer);
+      color: var(--md-on-surface);
+      transition: background-color 220ms var(--m3-ease), color 220ms var(--m3-ease);
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Horizontal scroll fade masks */
+    .edge-fade-x {
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .app-scroll::-webkit-scrollbar { width: 3px; }
+    .app-scroll::-webkit-scrollbar-thumb { background: var(--md-outline-variant); border-radius: 999px; }
+
+    /* Clean subtle 390×844 phone bezel */
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      border-radius: 38px;
+      border: 6px solid var(--bezel-border);
+      box-shadow: var(--bezel-shadow);
+      background: var(--md-surface);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 220ms var(--m3-ease), border-color 220ms var(--m3-ease);
+    }
+    @media (max-width: 440px) {
+      .phone-frame {
+        width: 100%;
+        max-width: 390px;
+        height: 100vh;
+        max-height: 844px;
+        border-radius: 0;
+        border: none;
+      }
+    }
+
+    /* Soft elevated cards & panels */
+    .m3-card {
+      background: var(--card-bg);
+      border: 1px solid var(--md-outline-variant);
+      box-shadow: var(--card-shadow);
+      transition: background-color 200ms var(--m3-ease), border-color 200ms var(--m3-ease), transform 160ms var(--m3-ease);
+    }
+    .now-card {
+      background: var(--now-card-bg);
+      border: 1px solid var(--now-card-border);
+      transition: background 220ms var(--m3-ease), border-color 220ms var(--m3-ease);
+    }
+
+    /* M3 Switch toggle */
+    .m3-switch {
+      width: 42px;
+      height: 24px;
+      border-radius: 999px;
+      position: relative;
+      transition: background-color 180ms var(--m3-ease), border-color 180ms var(--m3-ease);
+      flex-shrink: 0;
+    }
+    .m3-switch-on {
+      background: var(--md-primary);
+      border: 1.5px solid var(--md-primary);
+    }
+    .m3-switch-off {
+      background: var(--md-surface-container);
+      border: 1.5px solid var(--md-outline);
+    }
+    .m3-switch-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      transition: left 180ms var(--m3-ease), background-color 180ms var(--m3-ease), width 160ms var(--m3-ease), height 160ms var(--m3-ease);
+    }
+    .m3-switch-on .m3-switch-thumb {
+      left: 21px;
+      background: var(--md-on-primary);
+    }
+    .m3-switch-off .m3-switch-thumb {
+      left: 3px;
+      width: 13px;
+      height: 13px;
+      background: var(--md-outline);
+    }
+
+    /* Bottom sheet smooth M3 animations */
+    .sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--m3-ease);
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet-panel {
+      background: var(--sheet-bg);
+      transform: translateY(104%);
+      transition: transform 280ms var(--m3-ease);
+    }
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    /* Toast entrance */
+    @keyframes toastSlideUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter { animation: toastSlideUp 220ms var(--m3-ease); }
+
+    /* Pomodoro SVG ring */
+    #pomo-ring-progress {
+      transition: stroke-dashoffset 450ms var(--m3-ease), stroke 250ms var(--m3-ease);
+    }
+
+    /* Outer control bar card */
+    .outer-bar {
+      background: var(--card-bg);
+      border: 1px solid var(--md-outline-variant);
+      box-shadow: 0 2px 10px -2px rgba(31, 41, 55, 0.08);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center py-4 px-3 gap-4">
+
+  <!-- =====================================================================
+   * COMPACT OUTER INSPECTOR CONTROL BAR (Light default)
+   * ===================================================================== -->
+  <div class="outer-bar w-full max-w-[780px] rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-7 h-7 rounded-xl bg-primary text-on-primary flex items-center justify-center font-bold text-xs shrink-0">T</div>
+      <div class="leading-tight">
+        <div class="font-bold text-on-surface text-[13px]">Tempinum Prototype</div>
+        <div class="text-[10.5px] text-on-surface-variant">390×844 · Mặc định lưu trên app: <code class="font-semibold">auto</code></div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Theme -->
+      <div class="flex items-center gap-0.5 p-0.5 rounded-xl bg-surface-container" title="Mặc định lưu trong app là auto; prototype mở sẵn Sáng">
+        <button data-insp-theme="light" class="insp-btn px-2.5 py-1 rounded-lg font-semibold transition">Sáng</button>
+        <button data-insp-theme="dark" class="insp-btn px-2.5 py-1 rounded-lg font-semibold transition">Tối</button>
+        <button data-insp-theme="auto" class="insp-btn px-2.5 py-1 rounded-lg font-semibold transition">Tự động</button>
+      </div>
+
+      <!-- Data state -->
+      <div class="flex items-center gap-0.5 p-0.5 rounded-xl bg-surface-container">
+        <button data-insp-data="filled" class="insp-btn px-2 py-1 rounded-lg font-semibold transition">Có dữ liệu</button>
+        <button data-insp-data="empty" class="insp-btn px-2 py-1 rounded-lg font-semibold transition">Trống</button>
+        <button data-insp-data="corrupt" class="insp-btn px-2 py-1 rounded-lg font-semibold transition">Lỗi corrupt</button>
+      </div>
+
+      <!-- Demo toast -->
+      <button id="insp-toast-btn" class="px-3 py-1.5 rounded-xl bg-primary-container text-on-primary-container font-semibold hover:opacity-90 active:scale-[0.97] transition">
+        Bắn Toast
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+   * 390×844 ANDROID MOBILE FRAME
+   * ===================================================================== -->
+  <div class="phone-frame" id="phone-root">
+
+    <!-- Status Bar -->
+    <div class="h-8 px-5 flex items-center justify-between text-[11px] font-semibold text-on-surface bg-surface shrink-0 select-none z-20">
+      <span class="tabular-nums">09:41</span>
+      <div class="flex items-center gap-1.5 text-on-surface-variant">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.9-2.3l1.4 1.4C9.4 16.4 10.6 16 12 16s2.6.4 3.5 1.1l1.4-1.4C15.6 14.6 13.9 14 12 14s-3.6.6-4.9 1.7zm-2.8-2.8l1.4 1.4C7.3 13 9.5 12 12 12s4.7 1 6.3 2.3l1.4-1.4C17.7 11.1 15 10 12 10s-5.7 1.1-7.7 2.9z"/></svg>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M16 7h-1V5h-6v2H8C6.9 7 6 7.9 6 9v10c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zm0 12H8V9h8v10z"/><rect x="9" y="12" width="6" height="6" rx="1"/></svg>
+      </div>
+    </div>
+
+    <!-- Main Viewport -->
+    <main class="flex-1 min-h-0 relative overflow-hidden bg-surface">
+
+      <!-- ================= TAB 1: LỊCH ================= -->
+      <section id="tab-schedule" class="h-full flex flex-col">
+        <!-- Header -->
+        <header class="px-4 pt-1.5 pb-2 flex items-center justify-between bg-surface shrink-0">
+          <div>
+            <h1 class="text-[21px] font-bold tracking-tight text-on-surface leading-tight">Tempinum</h1>
+            <p class="text-[12px] font-medium text-on-surface-variant" id="header-date-line">Thứ Ba, 29/12</p>
+          </div>
+          <button id="btn-sync-header" class="h-9 px-3 rounded-full m3-card flex items-center gap-1.5 text-[11.5px] font-semibold text-on-surface-variant active:scale-[0.96] transition" title="Đồng bộ báo thức">
+            <span class="w-2 h-2 rounded-full bg-success"></span>
+            <span>Báo thức</span>
+          </button>
+        </header>
+
+        <!-- Scrollable body -->
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain app-scroll px-4 pb-24 space-y-3">
+          <!-- Corrupt archive banner -->
+          <div id="corrupt-banner" class="hidden rounded-2xl p-3 bg-warning-container text-on-warning-container border border-warning/25">
+            <div class="flex items-start gap-2.5">
+              <span data-icon="alert" class="mt-0.5 shrink-0 text-warning"></span>
+              <div class="text-[11.5px] leading-relaxed min-w-0">
+                <div class="font-bold">Dữ liệu lịch có phần bị hỏng</div>
+                <p class="mt-0.5 opacity-90">
+                  Đang hiển thị các mục còn đọc được. Dữ liệu gốc được giữ tại
+                  <code class="font-semibold break-all">tempinum:v2:items:corrupt:1766985240000</code>
+                  và tự động lưu nối lại khi bạn thực hiện thao tác chỉnh sửa.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- NowCard -->
+          <div id="now-card-slot"></div>
+
+          <!-- DayTabs -->
+          <div class="-mx-4 px-4">
+            <div id="day-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar edge-fade-x py-0.5 px-1"></div>
+          </div>
+
+          <!-- GroupChips -->
+          <div class="-mx-4 px-4 -mt-1">
+            <div id="group-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar edge-fade-x py-0.5 px-1"></div>
+          </div>
+
+          <!-- ItemRow List -->
+          <div id="item-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Floating Action Button (+) -->
+        <button id="fab-add-item" class="absolute bottom-4 right-4 w-14 h-14 rounded-2xl bg-primary text-on-primary shadow-md flex items-center justify-center active:scale-95 transition z-10" aria-label="Thêm mục lịch mới">
+          <span data-icon="plus"></span>
+        </button>
+      </section>
+
+      <!-- ================= TAB 2: GHI CHÚ ================= -->
+      <section id="tab-notes" class="hidden h-full flex flex-col">
+        <header class="px-4 pt-1.5 pb-2 flex items-center justify-between bg-surface shrink-0">
+          <div>
+            <h1 class="text-[21px] font-bold tracking-tight text-on-surface leading-tight">Ghi chú</h1>
+            <p class="text-[12px] text-on-surface-variant" id="notes-count-label">Ghim lên đầu · tối đa 500 ký tự</p>
+          </div>
+          <button id="btn-open-note-composer" class="h-9 px-3.5 rounded-full bg-primary text-on-primary text-xs font-semibold flex items-center gap-1 active:scale-[0.97] transition">
+            <span data-icon="plus-sm"></span>
+            <span>Tạo mới</span>
+          </button>
+        </header>
+
+        <div class="px-4 pb-2 shrink-0">
+          <div class="relative">
+            <span data-icon="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none"></span>
+            <input id="note-search" type="search" placeholder="Tìm ghi chú..." class="w-full h-10 pl-9 pr-3 rounded-xl bg-surface-low border border-outline-variant text-[13px] text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary transition" />
+          </div>
+        </div>
+
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain app-scroll px-4 pb-6 space-y-2.5" id="notes-list"></div>
+      </section>
+
+      <!-- ================= TAB 3: POMODORO ================= -->
+      <section id="tab-pomodoro" class="hidden h-full flex flex-col">
+        <header class="px-4 pt-1.5 pb-2 flex items-center justify-between bg-surface shrink-0">
+          <div>
+            <h1 class="text-[21px] font-bold tracking-tight text-on-surface leading-tight">Pomodoro</h1>
+            <p class="text-[12px] text-on-surface-variant">Theo giờ thiết bị · Wall-clock</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-[11px] font-semibold tabular-nums">Alert ID #950</span>
+        </header>
+
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain app-scroll px-4 pb-6 flex flex-col items-center gap-4">
+          <!-- Presets -->
+          <div class="flex items-center gap-1.5 p-1 rounded-full bg-surface-container">
+            <button data-pomo-preset="15" class="pomo-preset-btn px-4 py-1.5 rounded-full text-xs font-semibold transition">15 phút</button>
+            <button data-pomo-preset="25" class="pomo-preset-btn px-4 py-1.5 rounded-full text-xs font-semibold transition">25 phút</button>
+            <button data-pomo-preset="50" class="pomo-preset-btn px-4 py-1.5 rounded-full text-xs font-semibold transition">50 phút</button>
+          </div>
+
+          <!-- Large 250×250 SVG Circular Progress Ring -->
+          <div class="relative w-[250px] h-[250px] flex items-center justify-center shrink-0">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 250 250">
+              <circle cx="125" cy="125" r="108" fill="none" stroke="var(--md-surface-high)" stroke-width="13" />
+              <circle
+                id="pomo-ring-progress"
+                cx="125" cy="125" r="108"
+                fill="none"
+                stroke="var(--md-primary)"
+                stroke-width="13"
+                stroke-linecap="round"
+                stroke-dasharray="678.58"
+                stroke-dashoffset="0"
+              />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span id="pomo-phase-badge" class="px-3 py-0.5 rounded-full text-[11px] font-bold bg-primary-container text-on-primary-container mb-2">Tập trung</span>
+              <span id="pomo-clock" class="text-[48px] font-bold tracking-tight text-on-surface tabular-nums leading-none">25:00</span>
+              <div id="pomo-cycle-dots" class="flex items-center gap-2 mt-3.5"></div>
+            </div>
+          </div>
+
+          <!-- Soft elevated controls -->
+          <div class="flex items-center gap-3">
+            <button id="pomo-reset-btn" class="w-12 h-12 rounded-full m3-card text-on-surface-variant flex items-center justify-center active:scale-95 transition" title="Đặt lại" aria-label="Đặt lại">
+              <span data-icon="reset"></span>
+            </button>
+            <button id="pomo-toggle-btn" class="h-12 px-8 rounded-full bg-primary text-on-primary text-sm font-semibold shadow-sm flex items-center gap-2 active:scale-95 transition">
+              <span data-icon="play" id="pomo-toggle-icon"></span>
+              <span id="pomo-toggle-label">Bắt đầu</span>
+            </button>
+            <button id="pomo-skip-btn" class="w-12 h-12 rounded-full m3-card text-on-surface-variant flex items-center justify-center active:scale-95 transition" title="Chuyển pha" aria-label="Chuyển pha">
+              <span data-icon="skip"></span>
+            </button>
+          </div>
+
+          <!-- Daily stats + 7-day mini pastel bar chart -->
+          <div class="w-full m3-card rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-on-surface">Thống kê trên thiết bị</span>
+              <span class="text-[11px] text-on-surface-variant">Lưu 60 ngày gần nhất</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="rounded-xl p-2.5 bg-surface-low border border-outline-variant">
+                <div class="text-[11px] text-on-surface-variant">Hôm nay</div>
+                <div class="text-[20px] font-bold text-on-surface tabular-nums"><span id="pomo-stat-sessions">2</span> <span class="text-xs font-medium text-on-surface-variant">phiên</span></div>
+              </div>
+              <div class="rounded-xl p-2.5 bg-surface-low border border-outline-variant">
+                <div class="text-[11px] text-on-surface-variant">Tổng phút</div>
+                <div class="text-[20px] font-bold text-on-surface tabular-nums"><span id="pomo-stat-minutes">50</span> <span class="text-xs font-medium text-on-surface-variant">phút</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-end justify-between gap-2 h-14 px-1" id="pomo-mini-bars"></div>
+              <div class="flex items-center justify-between text-[10px] font-medium text-on-surface-variant mt-1.5 px-1.5">
+                <span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span><span>T2</span><span class="text-primary font-bold">Nay</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: TÀI KHOẢN ================= -->
+      <section id="tab-account" class="hidden h-full flex flex-col">
+        <header class="px-4 pt-1.5 pb-2 flex items-center justify-between bg-surface shrink-0">
+          <div>
+            <h1 class="text-[21px] font-bold tracking-tight text-on-surface leading-tight">Tài khoản</h1>
+            <p class="text-[12px] text-on-surface-variant">Sao lưu đám mây · tuỳ chọn</p>
+          </div>
+          <span id="account-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-warning-container text-on-warning-container">MÔ PHỎNG</span>
+        </header>
+
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain app-scroll px-4 pb-6 space-y-3" id="account-body"></div>
+      </section>
+
+      <!-- ================= TAB 5: CÀI ĐẶT ================= -->
+      <section id="tab-settings" class="hidden h-full flex flex-col">
+        <header class="px-4 pt-1.5 pb-2 bg-surface shrink-0">
+          <h1 class="text-[21px] font-bold tracking-tight text-on-surface leading-tight">Cài đặt</h1>
+          <p class="text-[12px] text-on-surface-variant">Giao diện, báo thức &amp; sao lưu tệp</p>
+        </header>
+
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain app-scroll px-4 pb-6 space-y-3">
+          <!-- Theme -->
+          <div class="m3-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="text-xs font-bold text-on-surface">Giao diện</div>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-surface-container">
+              <button data-set-theme="auto" class="set-theme-btn py-2 rounded-lg text-xs font-semibold transition">Tự động</button>
+              <button data-set-theme="light" class="set-theme-btn py-2 rounded-lg text-xs font-semibold transition">Sáng</button>
+              <button data-set-theme="dark" class="set-theme-btn py-2 rounded-lg text-xs font-semibold transition">Tối</button>
+            </div>
+            <p class="text-[11px] text-on-surface-variant">Chỉ lưu trên máy (<code class="font-semibold">tempinum:v1:theme</code>), không đồng bộ cloud.</p>
+          </div>
+
+          <!-- Alarms -->
+          <div class="m3-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-on-surface">Báo thức &amp; thông báo</span>
+              <span class="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">tempinum-alerts</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-test-alarm" class="py-2.5 px-2 rounded-xl bg-primary-container text-on-primary-container text-xs font-semibold active:scale-[0.98] transition">Test sau 5 giây</button>
+              <button id="btn-sync-alarms" class="py-2.5 px-2 rounded-xl bg-surface-container text-on-surface text-xs font-semibold active:scale-[0.98] transition">Đồng bộ lại</button>
+            </div>
+          </div>
+
+          <!-- Templates -->
+          <div class="m3-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-on-surface">Thời gian biểu mẫu</div>
+              <div class="text-[11px] text-on-surface-variant">Sinh viên &amp; Người đi làm (12 bloc)</div>
+            </div>
+            <button id="btn-open-templates" class="px-3.5 py-2 rounded-full bg-secondary-container text-on-secondary-container text-xs font-semibold shrink-0 active:scale-[0.97] transition">Chọn lịch mẫu</button>
+          </div>
+
+          <!-- Manual JSON v4 Backup -->
+          <div class="m3-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="text-xs font-bold text-on-surface">Sao lưu thủ công JSON (version: 4)</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-open-export" class="py-2.5 rounded-xl bg-surface-container text-on-surface text-xs font-semibold active:scale-[0.98] transition">Xuất JSON</button>
+              <button id="btn-mock-import" class="py-2.5 rounded-xl bg-surface-container text-on-surface text-xs font-semibold active:scale-[0.98] transition">Nhập JSON</button>
+            </div>
+          </div>
+
+          <!-- Android Checklist -->
+          <div class="m3-card rounded-2xl p-3.5 space-y-2">
+            <div class="text-xs font-bold text-on-surface">Danh sách kiểm tra trên Android</div>
+            <div class="space-y-1.5 text-[11.5px] text-on-surface-variant">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-success-container text-on-success-container flex items-center justify-center text-[10px] font-bold">✓</span>
+                <span>Pin → <strong class="text-on-surface font-medium">Không hạn chế</strong></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-success-container text-on-success-container flex items-center justify-center text-[10px] font-bold">✓</span>
+                <span>Quyền thông báo &amp; kênh <code class="font-semibold">tempinum-alerts</code></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center text-[10px] font-bold">!</span>
+                <span>Báo thức chính xác (chưa đo trên thiết bị thật)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Floating ToastStack above Bottom Nav (max 3 stacked, swipeable, hold-to-pause) -->
+      <div id="toast-stack" class="absolute bottom-3 left-3 right-3 z-30 flex flex-col-reverse gap-2 pointer-events-none" aria-live="polite"></div>
+    </main>
+
+    <!-- =====================================================================
+     * 5-TAB BOTTOM NAVIGATION (Elevated card surface + soft pill indicator)
+     * ===================================================================== -->
+    <nav class="h-[68px] px-1.5 border-t border-outline-variant flex items-center justify-around shrink-0 z-20 select-none" style="background: var(--nav-bg);" aria-label="Điều hướng chính">
+      <button data-nav-tab="schedule" class="nav-tab flex-1 flex flex-col items-center justify-center gap-0.5 py-1 transition">
+        <span class="nav-pill px-4 py-1 rounded-full transition-colors duration-200 flex items-center justify-center"><span data-icon="calendar"></span></span>
+        <span class="text-[11px] font-semibold">Lịch</span>
+      </button>
+      <button data-nav-tab="notes" class="nav-tab flex-1 flex flex-col items-center justify-center gap-0.5 py-1 transition">
+        <span class="nav-pill px-4 py-1 rounded-full transition-colors duration-200 flex items-center justify-center"><span data-icon="note"></span></span>
+        <span class="text-[11px] font-semibold">Ghi chú</span>
+      </button>
+      <button data-nav-tab="pomodoro" class="nav-tab flex-1 flex flex-col items-center justify-center gap-0.5 py-1 transition">
+        <span class="nav-pill px-4 py-1 rounded-full transition-colors duration-200 flex items-center justify-center"><span data-icon="timer"></span></span>
+        <span class="text-[11px] font-semibold">Pomodoro</span>
+      </button>
+      <button data-nav-tab="account" class="nav-tab flex-1 flex flex-col items-center justify-center gap-0.5 py-1 transition">
+        <span class="nav-pill px-4 py-1 rounded-full transition-colors duration-200 flex items-center justify-center"><span data-icon="cloud"></span></span>
+        <span class="text-[11px] font-semibold">Tài khoản</span>
+      </button>
+      <button data-nav-tab="settings" class="nav-tab flex-1 flex flex-col items-center justify-center gap-0.5 py-1 transition">
+        <span class="nav-pill px-4 py-1 rounded-full transition-colors duration-200 flex items-center justify-center"><span data-icon="settings"></span></span>
+        <span class="text-[11px] font-semibold">Cài đặt</span>
+      </button>
+    </nav>
+    <div class="h-3.5 flex items-center justify-center shrink-0" style="background: var(--nav-bg);">
+      <div class="w-28 h-1 rounded-full bg-on-surface/20"></div>
+    </div>
+
+    <!-- =====================================================================
+     * SHEET 1: ItemSheet (Add / Edit Schedule Block, novalidate)
+     * ===================================================================== -->
+    <div id="item-sheet" class="sheet-backdrop absolute inset-0 z-40 bg-black/40 flex flex-col justify-end">
+      <div class="sheet-panel rounded-t-[28px] max-h-[92%] flex flex-col border-t border-outline-variant shadow-2xl">
+        <div class="pt-2.5 pb-1 flex justify-center shrink-0"><div class="w-9 h-1 rounded-full bg-surface-highest"></div></div>
+        <div class="px-5 pb-2 flex items-center justify-between shrink-0">
+          <h2 id="item-sheet-title" class="text-[16px] font-bold text-on-surface">Thêm mục lịch mới</h2>
+          <button type="button" data-close-sheet="item-sheet" class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center"><span data-icon="close"></span></button>
+        </div>
+
+        <form id="item-form" novalidate class="overflow-y-auto app-scroll px-5 pb-5 space-y-3">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="f-title" class="font-semibold text-on-surface">Tiêu đề</label>
+              <span id="f-title-count" class="tabular-nums text-on-surface-variant">0/120</span>
+            </div>
+            <input id="f-title" type="text" class="w-full rounded-xl px-3 py-2 text-[13px] bg-surface-low text-on-surface border border-outline-variant focus:outline-none focus:border-primary" placeholder="Ví dụ: Học tiếng Anh TOEIC" />
+            <p id="f-title-err" class="hidden text-[11px] text-error mt-1"></p>
+          </div>
+
+          <div>
+            <div class="text-xs font-semibold text-on-surface mb-1.5">Thứ lặp lại</div>
+            <div id="f-days-picker" class="flex items-center justify-between gap-1"></div>
+            <p id="f-days-err" class="hidden text-[11px] text-error mt-1"></p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="f-start" class="block text-xs font-semibold text-on-surface mb-1">Bắt đầu</label>
+              <input id="f-start" type="time" class="w-full rounded-xl px-3 py-2 text-[13px] bg-surface-low text-on-surface border border-outline-variant tabular-nums focus:outline-none focus:border-primary" />
+            </div>
+            <div>
+              <label for="f-end" class="block text-xs font-semibold text-on-surface mb-1">Kết thúc</label>
+              <input id="f-end" type="time" class="w-full rounded-xl px-3 py-2 text-[13px] bg-surface-low text-on-surface border border-outline-variant tabular-nums focus:outline-none focus:border-primary" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="f-remind" class="block text-xs font-semibold text-on-surface mb-1">Nhắc trước (phút)</label>
+              <input id="f-remind" type="number" min="0" max="1439" class="w-full rounded-xl px-3 py-2 text-[13px] bg-surface-low text-on-surface border border-outline-variant tabular-nums focus:outline-none focus:border-primary" />
+              <div id="f-remind-preview" class="text-[11px] text-on-surface-variant mt-0.5">Đúng giờ</div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="f-group" class="font-semibold text-on-surface">Nhóm</label>
+                <span id="f-group-count" class="tabular-nums text-on-surface-variant">0/24</span>
+              </div>
+              <input id="f-group" type="text" class="w-full rounded-xl px-3 py-2 text-[13px] bg-surface-low text-on-surface border border-outline-variant focus:outline-none focus:border-primary" placeholder="Để trống = chưa phân loại" />
+            </div>
+          </div>
+
+          <div>
+            <div class="text-xs font-semibold text-on-surface mb-1.5">Màu pastel (colorId 0–7)</div>
+            <div id="f-color-picker" class="flex items-center justify-between gap-1.5"></div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="f-note" class="font-semibold text-on-surface">Ghi chú</label>
+              <span id="f-note-count" class="tabular-nums text-on-surface-variant">0/500</span>
+            </div>
+            <textarea id="f-note" rows="2" class="w-full rounded-xl px-3 py-2 text-[13px] bg-surface-low text-on-surface border border-outline-variant focus:outline-none focus:border-primary resize-none"></textarea>
+          </div>
+
+          <!-- Live notification ID formula preview -->
+          <div class="rounded-xl px-3 py-2 bg-surface-low border border-outline-variant flex items-center justify-between text-[11px]">
+            <span class="text-on-surface-variant">Công thức ID thông báo</span>
+            <code id="f-notif-preview" class="font-semibold text-primary tabular-nums">1000 + slot×10 + ngày</code>
+          </div>
+
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-surface-low border border-outline-variant cursor-pointer">
+            <span class="text-xs font-semibold text-on-surface">Bật báo thức Android</span>
+            <input id="f-enabled" type="checkbox" class="w-4 h-4 accent-primary" checked />
+          </label>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" id="f-delete-btn" class="hidden px-4 py-2.5 rounded-full text-xs font-semibold bg-error-container text-on-error-container">Xoá</button>
+            <div class="flex items-center gap-2 ml-auto">
+              <button type="button" data-close-sheet="item-sheet" class="px-4 py-2.5 rounded-full text-xs font-semibold bg-surface-container text-on-surface-variant">Huỷ</button>
+              <button type="submit" class="px-5 py-2.5 rounded-full text-xs font-semibold bg-primary text-on-primary">Lưu mục</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+     * SHEET 2: Note Composer Sheet (novalidate)
+     * ===================================================================== -->
+    <div id="note-sheet" class="sheet-backdrop absolute inset-0 z-40 bg-black/40 flex flex-col justify-end">
+      <div class="sheet-panel rounded-t-[28px] max-h-[75%] flex flex-col border-t border-outline-variant shadow-2xl">
+        <div class="pt-2.5 pb-1 flex justify-center shrink-0"><div class="w-9 h-1 rounded-full bg-surface-highest"></div></div>
+        <div class="px-5 pb-2 flex items-center justify-between">
+          <h2 id="note-sheet-title" class="text-[16px] font-bold text-on-surface">Ghi chú mới</h2>
+          <button type="button" data-close-sheet="note-sheet" class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center"><span data-icon="close"></span></button>
+        </div>
+        <form id="note-form" novalidate class="px-5 pb-5 space-y-3">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold text-on-surface">Nội dung</span>
+              <span id="note-char-count" class="tabular-nums text-on-surface-variant">0/500</span>
+            </div>
+            <textarea id="note-input" rows="5" class="w-full rounded-xl p-3 text-[13px] bg-surface-low text-on-surface border border-outline-variant focus:outline-none focus:border-primary resize-none" placeholder="Viết ghi chú nhanh (tối đa 500 ký tự)..."></textarea>
+            <p id="note-err" class="hidden text-[11px] text-error mt-1"></p>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-medium text-on-surface cursor-pointer">
+            <input id="note-pin-cb" type="checkbox" class="w-4 h-4 accent-primary" />
+            <span>Ghim lên đầu danh sách</span>
+          </label>
+          <div class="flex justify-end gap-2">
+            <button type="button" data-close-sheet="note-sheet" class="px-4 py-2 rounded-full text-xs font-semibold bg-surface-container text-on-surface-variant">Huỷ</button>
+            <button type="submit" class="px-5 py-2 rounded-full text-xs font-semibold bg-primary text-on-primary">Lưu ghi chú</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+     * SHEET 3: TemplateSheet (4 buckets + continuation lines)
+     * ===================================================================== -->
+    <div id="template-sheet" class="sheet-backdrop absolute inset-0 z-40 bg-black/40 flex flex-col justify-end">
+      <div class="sheet-panel rounded-t-[28px] max-h-[88%] flex flex-col border-t border-outline-variant shadow-2xl">
+        <div class="pt-2.5 pb-1 flex justify-center shrink-0"><div class="w-9 h-1 rounded-full bg-surface-highest"></div></div>
+        <div class="px-5 pb-2 flex items-center justify-between shrink-0">
+          <div>
+            <h2 class="text-[16px] font-bold text-on-surface">Thời gian biểu mẫu</h2>
+            <p class="text-[11px] text-on-surface-variant">Giờ minh hoạ chờ chủ dự án chốt · Chỉ nối thêm</p>
+          </div>
+          <button type="button" data-close-sheet="template-sheet" class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center"><span data-icon="close"></span></button>
+        </div>
+        <div class="px-5 pb-2.5 shrink-0">
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-surface-container">
+            <button data-tpl-key="student" class="tpl-tab-btn py-2 rounded-lg text-[11.5px] font-semibold transition">Sinh viên (12 · 5 chuông)</button>
+            <button data-tpl-key="worker" class="tpl-tab-btn py-2 rounded-lg text-[11.5px] font-semibold transition">Người đi làm (12 · 4 chuông)</button>
+          </div>
+        </div>
+        <div id="template-buckets" class="flex-1 min-h-0 overflow-y-auto app-scroll px-5 pb-3 space-y-3"></div>
+        <div class="px-5 py-3 border-t border-outline-variant shrink-0">
+          <button id="btn-apply-template" class="w-full py-3 rounded-full bg-primary text-on-primary text-sm font-semibold active:scale-[0.98] transition">Áp dụng (nối thêm vào lịch)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+     * SHEET 4: AuthSheet (Email + Password + 6-digit OTP, NO Google/OAuth)
+     * ===================================================================== -->
+    <div id="auth-sheet" class="sheet-backdrop absolute inset-0 z-40 bg-black/40 flex flex-col justify-end">
+      <div class="sheet-panel rounded-t-[28px] max-h-[85%] flex flex-col border-t border-outline-variant shadow-2xl">
+        <div class="pt-2.5 pb-1 flex justify-center shrink-0"><div class="w-9 h-1 rounded-full bg-surface-highest"></div></div>
+        <div class="px-5 pb-2 flex items-center justify-between">
+          <div>
+            <h2 id="auth-title" class="text-[16px] font-bold text-on-surface">Đăng nhập bằng email</h2>
+            <p class="text-[11px] text-on-surface-variant">Không mở trình duyệt ngoài · Không OAuth</p>
+          </div>
+          <button type="button" data-close-sheet="auth-sheet" class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center"><span data-icon="close"></span></button>
+        </div>
+        <div class="px-5 pb-5 overflow-y-auto app-scroll">
+          <div id="auth-tabs" class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-surface-container mb-3">
+            <button data-auth-mode="signin" class="auth-mode-btn py-1.5 rounded-lg text-[11px] font-semibold transition">Đăng nhập</button>
+            <button data-auth-mode="signup" class="auth-mode-btn py-1.5 rounded-lg text-[11px] font-semibold transition">Đăng ký</button>
+            <button data-auth-mode="reset" class="auth-mode-btn py-1.5 rounded-lg text-[11px] font-semibold transition">Quên MK</button>
+          </div>
+          <form id="auth-form" novalidate class="space-y-3">
+            <div id="auth-cred-wrap" class="space-y-3">
+              <div>
+                <label for="a-email" class="block text-xs font-semibold text-on-surface mb-1">Email</label>
+                <input id="a-email" type="email" class="w-full rounded-xl px-3 py-2.5 text-[13px] bg-surface-low text-on-surface border border-outline-variant focus:outline-none focus:border-primary" placeholder="ban@example.com" />
+                <p id="a-email-err" class="hidden text-[11px] text-error mt-1"></p>
+              </div>
+              <div id="a-pass-wrap">
+                <label for="a-pass" class="block text-xs font-semibold text-on-surface mb-1">Mật khẩu</label>
+                <input id="a-pass" type="password" class="w-full rounded-xl px-3 py-2.5 text-[13px] bg-surface-low text-on-surface border border-outline-variant focus:outline-none focus:border-primary" placeholder="Tối thiểu 6 ký tự" />
+                <p id="a-pass-err" class="hidden text-[11px] text-error mt-1"></p>
+              </div>
+            </div>
+            <div id="auth-otp-wrap" class="hidden space-y-2.5">
+              <div class="rounded-xl p-3 bg-primary-container text-on-primary-container text-xs leading-relaxed">
+                Đã gửi mã OTP 6 chữ số tới <strong id="otp-email-label"></strong>. (Mô phỏng: nhập 6 số bất kỳ, ví dụ <strong>123456</strong>.)
+              </div>
+              <input id="a-otp" inputmode="numeric" maxlength="6" class="w-full rounded-xl px-3 py-2.5 text-center tracking-[0.4em] text-[18px] font-bold tabular-nums bg-surface-low text-on-surface border border-outline-variant focus:outline-none focus:border-primary" placeholder="••••••" />
+              <p id="a-otp-err" class="hidden text-[11px] text-error"></p>
+            </div>
+            <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-full bg-primary text-on-primary text-sm font-semibold active:scale-[0.98] transition">Tiếp tục</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+     * SHEET 5: Export JSON v4 Preview Modal
+     * ===================================================================== -->
+    <div id="export-sheet" class="sheet-backdrop absolute inset-0 z-40 bg-black/40 flex flex-col justify-end">
+      <div class="sheet-panel rounded-t-[28px] max-h-[82%] flex flex-col border-t border-outline-variant shadow-2xl">
+        <div class="pt-2.5 pb-1 flex justify-center shrink-0"><div class="w-9 h-1 rounded-full bg-surface-highest"></div></div>
+        <div class="px-5 pb-2 flex items-center justify-between">
+          <div>
+            <h2 class="text-[16px] font-bold text-on-surface">Xem trước JSON (version: 4)</h2>
+            <p class="text-[11px] text-on-surface-variant">Bắt buộc có "app": "tempinum" &amp; không kèm pomodoro.session</p>
+          </div>
+          <button type="button" data-close-sheet="export-sheet" class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center"><span data-icon="close"></span></button>
+        </div>
+        <div class="px-5 pb-5 overflow-y-auto app-scroll space-y-3">
+          <pre id="export-json-pre" class="rounded-2xl p-3 bg-surface-low border border-outline-variant text-[10.5px] text-on-surface overflow-x-auto leading-relaxed"></pre>
+          <button id="btn-copy-export" class="w-full py-2.5 rounded-full bg-primary text-on-primary text-xs font-semibold">Sao chép JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+     * CONSTANTS, PASTEL PALETTES & ICONS
+     * ===================================================================== */
+    const LIMITS = { TITLE: 120, NOTE: 500, GROUP: 24 };
+    const TOAST = { MAX: 3, TTL: 6000, DISMISS_RATIO: 1 / 3, FLICK_VEL: 0.45, GUARD_PX: 8, MIN_RESUME: 600 };
+    const DAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    const RING_C = 2 * Math.PI * 108;
+
+    const SLOT_COLORS = {
+      light: [
+        { name: 'Xanh trời',    bar: '#3B82F6', bg: '#E8F1FE', fg: '#1B4EA3', border: '#BFDBFE' },
+        { name: 'Xanh ngọc',    bar: '#14B8A6', bg: '#E2F7F4', fg: '#0E6058', border: '#99E6DC' },
+        { name: 'Xanh lá dịu',  bar: '#22A06B', bg: '#E4F6EC', fg: '#165B3D', border: '#A7DFC0' },
+        { name: 'Vàng hổ phách',bar: '#E09619', bg: '#FEF4DC', fg: '#7D4D06', border: '#F8D88E' },
+        { name: 'San hô',       bar: '#E56B62', bg: '#FDECEB', fg: '#8C2D27', border: '#F8BDB8' },
+        { name: 'Oải hương',    bar: '#7E6AE6', bg: '#EFEBFB', fg: '#44348F', border: '#CCC2F8' },
+        { name: 'Hồng mận',     bar: '#D15B96', bg: '#FCECF4', fg: '#7B2450', border: '#F4BCD7' },
+        { name: 'Xám xanh',     bar: '#64748B', bg: '#EDF1F5', fg: '#334155', border: '#CBD5E1' },
+      ],
+      dark: [
+        { name: 'Xanh trời',    bar: '#7CC0FF', bg: '#263F5F', fg: '#D4E9FF', border: '#3B6294' },
+        { name: 'Xanh ngọc',    bar: '#5EE0D2', bg: '#1F4745', fg: '#CCF8F3', border: '#316D69' },
+        { name: 'Xanh lá dịu',  bar: '#6DD9A4', bg: '#214836', fg: '#D1F7E4', border: '#346E53' },
+        { name: 'Vàng hổ phách',bar: '#F7C663', bg: '#4F3F1D', fg: '#FDEFC8', border: '#7A622D' },
+        { name: 'San hô',       bar: '#FF9A92', bg: '#542C2A', fg: '#FFE0DD', border: '#824441' },
+        { name: 'Oải hương',    bar: '#B3A4FF', bg: '#37305C', fg: '#E6E0FF', border: '#554A8F' },
+        { name: 'Hồng mận',     bar: '#F092C1', bg: '#4F2A3E', fg: '#FCDCEB', border: '#7A4160' },
+        { name: 'Xám xanh',     bar: '#A6B6CC', bg: '#343F4F', fg: '#E2EBF5', border: '#4E5F75' },
+      ],
+    };
+
+    const ICONS = {
+      calendar: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+      note: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
+      timer: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>',
+      cloud: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.1 9.5 4 4 0 0 0 6 19h11.5z"/></svg>',
+      settings: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09c0 .69.4 1.31 1.03 1.59a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01c.28.63.9 1.03 1.59 1.03H21a2 2 0 1 1 0 4h-.09c-.69 0-1.31.4-1.51 1z"/></svg>',
+      plus: '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+      'plus-sm': '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+      close: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+      search: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>',
+      alert: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+      bell: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+      bellOff: '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><path d="M2 2l20 20"/></svg>',
+      play: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+      pause: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+      reset: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+      skip: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="17" y="4" width="2.5" height="16" rx="1"/></svg>',
+      pin: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7z"/></svg>',
+      trash: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
+      edit: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+    };
+
+    /* Realistic Vietnamese student sample items (including 1 disarmed item) */
+    const SAMPLE_ITEMS = [
+      { id: 'it-1', slotNumber: 1, title: 'Chạy bộ buổi sáng', daysOfWeek: [1,2,3,4,5], startTime: '06:00', endTime: '06:45', remindBeforeMinutes: 5, note: 'Khởi động kỹ trước khi chạy.', enabled: true, colorId: 2, group: 'Sức khỏe' },
+      { id: 'it-2', slotNumber: 2, title: 'Cấu trúc dữ liệu & Giải thuật', daysOfWeek: [1,2,3,4,5], startTime: '07:30', endTime: '09:00', remindBeforeMinutes: 10, note: 'Ôn cây nhị phân và đồ thị.', enabled: true, colorId: 0, group: 'Học tập' },
+      { id: 'it-3', slotNumber: 3, title: 'Học tiếng Anh TOEIC', daysOfWeek: [0,1,2,3,4,5,6], startTime: '09:30', endTime: '11:00', remindBeforeMinutes: 0, note: 'Nghe Part 3 & 4.', enabled: true, colorId: 3, group: 'Học tập' },
+      { id: 'it-4', slotNumber: 4, title: 'Code dự án backend', daysOfWeek: [1,2,4,5], startTime: '14:00', endTime: '16:30', remindBeforeMinutes: 10, note: 'Hoàn thiện API và kiểm thử RLS.', enabled: true, colorId: 5, group: 'Dự án' },
+      { id: 'it-5', slotNumber: 5, title: 'Tập gym (Push)', daysOfWeek: [2,4,6], startTime: '17:30', endTime: '18:45', remindBeforeMinutes: 15, note: 'Ngực, vai, tay sau.', enabled: true, colorId: 4, group: 'Sức khỏe' },
+      { id: 'it-6', slotNumber: 6, title: 'Đọc tài liệu SQL', daysOfWeek: [1,2,3,4,5], startTime: '19:30', endTime: '20:30', remindBeforeMinutes: 0, note: 'Trigger & RLS policies.', enabled: true, colorId: 1, group: 'Dự án' },
+      { id: 'it-7', slotNumber: 7, title: 'Chạy bộ cuối tuần', daysOfWeek: [5,6,0], startTime: '07:00', endTime: '08:00', remindBeforeMinutes: 10, note: 'Đang tạm tắt để nghỉ phục hồi.', enabled: false, colorId: 2, group: 'Sức khỏe' },
+      { id: 'it-8', slotNumber: 8, title: 'Ôn bài & nghỉ ngơi', daysOfWeek: [0,1,2,3,4,5,6], startTime: '21:30', endTime: '22:15', remindBeforeMinutes: 0, note: 'Chuẩn bị lịch cho ngày mai.', enabled: true, colorId: 6, group: 'Cá nhân' },
+    ];
+
+    const SAMPLE_NOTES = [
+      { id: 'n-1', text: 'Nhớ đo thời gian thực của allowWhileIdle trên máy Android thật khi Doze bật qua đêm trước khi đóng P2.', createdAt: Date.now() - 86400000 * 2, updatedAt: Date.now() - 3600000 * 3, pinned: true },
+      { id: 'n-2', text: 'Cần xác nhận lại 12 khung giờ gốc của hai thời gian biểu mẫu Sinh viên và Người đi làm.', createdAt: Date.now() - 86400000, updatedAt: Date.now() - 3600000 * 9, pinned: false },
+      { id: 'n-3', text: 'Tài liệu ôn tập SQL: generated column được tính trước table CHECK nên cần kiểm tra jsonb_typeof.', createdAt: Date.now() - 3600000 * 30, updatedAt: Date.now() - 3600000 * 30, pinned: false },
+    ];
+
+    const TEMPLATES = {
+      student: [
+        { title: 'Thức dậy & vệ sinh cá nhân', startTime: '05:30', endTime: '06:00', enabled: true, colorId: 2, group: 'Cá nhân' },
+        { title: 'Tập thể dục buổi sáng', startTime: '06:00', endTime: '06:45', enabled: false, colorId: 1, group: 'Sức khỏe' },
+        { title: 'Ăn sáng & xem bài giảng', startTime: '06:45', endTime: '07:30', enabled: false, colorId: 3, group: 'Cá nhân' },
+        { title: 'Học trên lớp / Tự học sâu', startTime: '07:30', endTime: '11:30', enabled: true, colorId: 0, group: 'Học tập' },
+        { title: 'Ăn trưa & nghỉ ngơi', startTime: '11:30', endTime: '13:00', enabled: false, colorId: 3, group: 'Cá nhân' },
+        { title: 'Bài tập nhóm & thực hành', startTime: '13:00', endTime: '15:30', enabled: true, colorId: 5, group: 'Dự án' },
+        { title: 'Ôn ngoại ngữ', startTime: '15:30', endTime: '17:00', enabled: false, colorId: 0, group: 'Học tập' },
+        { title: 'Vận động chiều', startTime: '17:00', endTime: '18:30', enabled: false, colorId: 4, group: 'Sức khỏe' },
+        { title: 'Nấu ăn & bữa tối', startTime: '18:30', endTime: '19:30', enabled: false, colorId: 3, group: 'Cá nhân' },
+        { title: 'Tự học buổi tối (Pomodoro)', startTime: '19:30', endTime: '21:45', enabled: true, colorId: 0, group: 'Học tập' },
+        { title: 'Đọc sách nhẹ nhàng', startTime: '21:45', endTime: '22:45', enabled: false, colorId: 6, group: 'Cá nhân' },
+        { title: 'Tổng kết & đi ngủ', startTime: '22:45', endTime: '23:30', enabled: true, colorId: 7, group: 'Cá nhân' },
+      ],
+      worker: [
+        { title: 'Thức dậy & chuẩn bị', startTime: '05:30', endTime: '06:15', enabled: true, colorId: 2, group: 'Cá nhân' },
+        { title: 'Đi bộ / Giãn cơ', startTime: '06:15', endTime: '07:00', enabled: false, colorId: 1, group: 'Sức khỏe' },
+        { title: 'Ăn sáng & di chuyển', startTime: '07:00', endTime: '08:00', enabled: false, colorId: 3, group: 'Cá nhân' },
+        { title: 'Công việc sâu buổi sáng', startTime: '08:00', endTime: '11:30', enabled: true, colorId: 5, group: 'Dự án' },
+        { title: 'Ăn trưa & nghỉ ngơi', startTime: '11:30', endTime: '13:00', enabled: false, colorId: 3, group: 'Cá nhân' },
+        { title: 'Họp & xử lý đầu việc', startTime: '13:00', endTime: '16:00', enabled: false, colorId: 0, group: 'Dự án' },
+        { title: 'Rà soát cuối ngày', startTime: '16:00', endTime: '17:30', enabled: true, colorId: 7, group: 'Dự án' },
+        { title: 'Tập luyện chiều', startTime: '17:30', endTime: '19:00', enabled: false, colorId: 4, group: 'Sức khỏe' },
+        { title: 'Bữa tối & gia đình', startTime: '19:00', endTime: '20:00', enabled: false, colorId: 3, group: 'Cá nhân' },
+        { title: 'Học nâng cao', startTime: '20:00', endTime: '21:30', enabled: false, colorId: 0, group: 'Học tập' },
+        { title: 'Thư giãn & đọc sách', startTime: '21:30', endTime: '22:30', enabled: false, colorId: 6, group: 'Cá nhân' },
+        { title: 'Chuẩn bị ngủ', startTime: '22:30', endTime: '23:15', enabled: true, colorId: 7, group: 'Cá nhân' },
+      ],
+    };
+
+    /* =====================================================================
+     * STATE (Default initial view = LIGHT per prompt)
+     * ===================================================================== */
+    const state = {
+      themePref: 'light', // initial view = 'light'; user can switch to 'dark' or 'auto'
+      dataMode: 'filled',
+      activeTab: 'schedule',
+      selectedDay: 2, // T3
+      selectedGroup: null,
+      items: JSON.parse(JSON.stringify(SAMPLE_ITEMS)),
+      notes: JSON.parse(JSON.stringify(SAMPLE_NOTES)),
+      noteQuery: '',
+      editingItemId: null,
+      editingNoteId: null,
+      templateKey: 'student',
+      // Pomodoro
+      pomoPreset: 25,
+      pomoPhase: 'focus', // 'focus' | 'short' | 'long'
+      pomoRemainingSec: 25 * 60,
+      pomoTotalSec: 25 * 60,
+      pomoRunning: false,
+      pomoCycle: 2,
+      pomoSessions: 2,
+      pomoMinutes: 50,
+      pomoTimer: null,
+      // Auth
+      authMode: 'signin',
+      authOtpStep: false,
+      snapshots: [
+        { id: 'sn-1', created_at: '29/12/2026 08:15', item_count: 8, note_count: 3, bytes: 4210 },
+        { id: 'sn-2', created_at: '27/12/2026 21:40', item_count: 7, note_count: 2, bytes: 3680 },
+      ],
+    };
+
+    /* =====================================================================
+     * UTILITIES
+     * ===================================================================== */
+    const effectiveTheme = () =>
+      state.themePref === 'auto'
+        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        : state.themePref;
+
+    const palette = () => SLOT_COLORS[effectiveTheme()];
+
+    function groupColorFor(label) {
+      let h = 0;
+      const s = String(label || '');
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return palette()[h % 8];
+    }
+
+    const toMin = (hhmm) => {
+      const [h, m] = String(hhmm).split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    };
+
+    function dayRangeLabel(days) {
+      const uniq = Array.from(new Set(days)).sort((a, b) => a - b);
+      if (uniq.length === 7) return 'Mỗi ngày';
+      if (uniq.length === 0) return 'Không lặp';
+      const set = new Set(uniq);
+      if (uniq.length === 3 && set.has(5) && set.has(6) && set.has(0)) return 'T6–CN';
+      const out = [];
+      let s = uniq[0], p = uniq[0];
+      for (let i = 1; i < uniq.length; i++) {
+        if (uniq[i] === p + 1) p = uniq[i];
+        else { out.push(s === p ? DAY_LABELS[s] : `${DAY_LABELS[s]}–${DAY_LABELS[p]}`); s = p = uniq[i]; }
+      }
+      out.push(s === p ? DAY_LABELS[s] : `${DAY_LABELS[s]}–${DAY_LABELS[p]}`);
+      return out.join(', ');
+    }
+
+    const remindText = (m) => (Number(m) === 0 ? 'Đúng giờ' : `Trước ${m}p`);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    const fmtDate = (ts) => {
+      const d = new Date(ts);
+      return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} · ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    };
+
+    /* =====================================================================
+     * THEME & OUTER BAR SYNC
+     * ===================================================================== */
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', effectiveTheme());
+      document.querySelectorAll('[data-insp-theme]').forEach((b) => {
+        const on = b.dataset.inspTheme === state.themePref;
+        b.className = `insp-btn px-2.5 py-1 rounded-lg font-semibold transition ${on ? 'bg-surface-lowest text-primary shadow-sm' : 'text-on-surface-variant'}`;
+      });
+      document.querySelectorAll('[data-set-theme]').forEach((b) => {
+        const on = b.dataset.setTheme === state.themePref;
+        b.className = `set-theme-btn py-2 rounded-lg text-xs font-semibold transition ${on ? 'bg-surface-lowest text-primary shadow-sm' : 'text-on-surface-variant'}`;
+      });
+      renderSchedule();
+      renderTemplateBuckets();
+      renderItemFormPickers();
+    }
+
+    function syncDataBtns() {
+      document.querySelectorAll('[data-insp-data]').forEach((b) => {
+        const on = b.dataset.inspData === state.dataMode;
+        b.className = `insp-btn px-2 py-1 rounded-lg font-semibold transition ${on ? 'bg-surface-lowest text-primary shadow-sm' : 'text-on-surface-variant'}`;
+      });
+    }
+
+    /* =====================================================================
+     * TOAST STACK (max 3, 6s TTL, hold freezes, swipe >1/3 or flick, >8px guard)
+     * ===================================================================== */
+    const toasts = [];
+    function pushToast(lines, tone = 'info') {
+      const arr = Array.isArray(lines) ? lines : [String(lines)];
+      const t = { id: 't-' + Math.random().toString(36).slice(2, 7), lines: arr, tone, rem: TOAST.TTL, start: Date.now(), paused: false, timer: null, el: null, bar: null };
+      toasts.push(t);
+      while (toasts.length > TOAST.MAX) {
+        const old = toasts.shift();
+        clearTimeout(old.timer);
+        old.el && old.el.remove();
+      }
+      const stack = document.getElementById('toast-stack');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-enter pointer-events-auto relative w-full text-left rounded-2xl px-3.5 py-2.5 shadow-lg border border-outline-variant flex items-start gap-2.5 overflow-hidden select-none touch-pan-y';
+      btn.style.background = 'var(--toast-bg)';
+
+      const badgeCls = tone === 'warning'
+        ? 'bg-warning-container text-on-warning-container'
+        : tone === 'success'
+        ? 'bg-success-container text-on-success-container'
+        : 'bg-primary-container text-on-primary-container';
+      const badgeIcon = tone === 'warning' ? '!' : tone === 'success' ? '✓' : 'i';
+
+      const shown = arr.slice(0, 3).map((l) => `<div class="leading-snug">${esc(l)}</div>`).join('');
+      const more = arr.length > 3 ? `<div class="text-[11px] font-semibold text-on-surface-variant mt-0.5">và ${arr.length - 3} nữa.</div>` : '';
+      btn.innerHTML = `
+        <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeCls}">${badgeIcon}</span>
+        <div class="text-[12px] font-medium text-on-surface min-w-0 flex-1">${shown}${more}</div>
+        <div class="absolute bottom-0 left-0 h-[3px] bg-primary/50 toast-bar" style="width:100%"></div>
+      `;
+      t.el = btn;
+      t.bar = btn.querySelector('.toast-bar');
+      stack.appendChild(btn);
+      startToastTimer(t, TOAST.TTL);
+
+      let drag = false, sx = 0, st = 0, dx = 0, blockClick = false;
+      btn.addEventListener('pointerdown', (e) => {
+        drag = true; blockClick = false; sx = e.clientX; st = Date.now(); dx = 0;
+        btn.setPointerCapture(e.pointerId); btn.style.transition = 'none';
+        if (!t.paused) {
+          t.paused = true; clearTimeout(t.timer);
+          t.rem = Math.max(TOAST.MIN_RESUME, t.rem - (Date.now() - t.start));
+          t.bar.style.transition = 'none';
+          t.bar.style.width = `${(t.rem / TOAST.TTL) * 100}%`;
+        }
+      });
+      btn.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        dx = e.clientX - sx;
+        if (Math.abs(dx) > TOAST.GUARD_PX) blockClick = true;
+        btn.style.transform = `translateX(${dx}px)`;
+        btn.style.opacity = String(Math.max(0.35, 1 - Math.abs(dx) / (btn.offsetWidth * 1.1)));
+      });
+      const finish = (cancel = false) => {
+        if (!drag) return; drag = false;
+        const vel = Math.abs(dx) / Math.max(1, Date.now() - st);
+        if (!cancel && (Math.abs(dx) > btn.offsetWidth * TOAST.DISMISS_RATIO || vel >= TOAST.FLICK_VEL)) {
+          dismissToast(t.id);
+        } else {
+          btn.style.transition = 'transform 200ms var(--m3-ease), opacity 180ms ease';
+          btn.style.transform = 'translateX(0)'; btn.style.opacity = '1';
+          t.paused = false; startToastTimer(t, Math.max(TOAST.MIN_RESUME, t.rem));
+        }
+      };
+      btn.addEventListener('pointerup', () => finish(false));
+      btn.addEventListener('pointercancel', () => finish(true));
+      btn.addEventListener('lostpointercapture', () => drag && finish(true));
+      btn.addEventListener('click', (e) => {
+        if (blockClick) { e.preventDefault(); blockClick = false; return; }
+        dismissToast(t.id);
+      });
+    }
+
+    function startToastTimer(t, ms) {
+      clearTimeout(t.timer); t.start = Date.now(); t.rem = ms;
+      t.timer = setTimeout(() => dismissToast(t.id), ms);
+      t.bar.style.transition = 'none';
+      t.bar.style.width = `${Math.max(0, Math.min(100, (ms / TOAST.TTL) * 100))}%`;
+      void t.bar.offsetWidth;
+      t.bar.style.transition = `width ${ms}ms linear`;
+      t.bar.style.width = '0%';
+    }
+
+    function dismissToast(id) {
+      const i = toasts.findIndex((x) => x.id === id);
+      if (i === -1) return;
+      const t = toasts.splice(i, 1)[0];
+      clearTimeout(t.timer);
+      t.el.style.transition = 'transform 180ms ease, opacity 180ms ease';
+      t.el.style.transform = 'translateX(44px)'; t.el.style.opacity = '0';
+      setTimeout(() => t.el.remove(), 190);
+    }
+
+    /* =====================================================================
+     * TAB 1: LỊCH (NowCard, DayTabs, GroupChips, ItemRow Hybrid 2.C)
+     * ===================================================================== */
+    function getItemsForMode() {
+      if (state.dataMode === 'empty') return [];
+      if (state.dataMode === 'corrupt') return state.items.slice(0, 3);
+      return state.items;
+    }
+
+    function renderSchedule() {
+      const all = getItemsForMode();
+      document.getElementById('corrupt-banner').classList.toggle('hidden', state.dataMode !== 'corrupt');
+
+      const dayItems = all.filter((it) => it.daysOfWeek.includes(state.selectedDay)).sort((a, b) => toMin(a.startTime) - toMin(b.startTime));
+
+      // NowCard
+      const nowSlot = document.getElementById('now-card-slot');
+      if (dayItems.length === 0) {
+        nowSlot.innerHTML = '';
+      } else {
+        const cur = dayItems.find((x) => x.enabled) || dayItems[0];
+        const gCol = cur.group ? groupColorFor(cur.group) : null;
+        nowSlot.innerHTML = `
+          <div class="now-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-[10.5px] font-bold tracking-wider uppercase text-primary">
+                <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+                Đang diễn ra
+              </span>
+              <span class="text-[12px] font-semibold tabular-nums text-on-primary-container">${cur.startTime}–${cur.endTime}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 min-w-0">
+              <div class="text-[15px] font-bold text-on-surface truncate min-w-0">${esc(cur.title)}</div>
+              ${gCol ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold shrink-0 border" style="background:${gCol.bg};color:${gCol.fg};border-color:${gCol.border}"><span class="w-1.5 h-1.5 rounded-full" style="background:${gCol.bar}"></span>${esc(cur.group)}</span>` : ''}
+            </div>
+            <div class="space-y-1">
+              <div class="h-1.5 rounded-full overflow-hidden bg-surface-high">
+                <div class="h-full rounded-full bg-primary" style="width:64%"></div>
+              </div>
+              <div class="text-[11px] text-on-surface-variant tabular-nums">Còn lại khoảng 32 phút</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // DayTabs
+      const dtEl = document.getElementById('day-tabs');
+      dtEl.innerHTML = DAY_LABELS.map((lbl, idx) => {
+        const cnt = all.filter((x) => x.daysOfWeek.includes(idx)).length;
+        const on = idx === state.selectedDay;
+        return `<button data-day="${idx}" class="shrink-0 px-3 py-1.5 rounded-full text-[12px] font-semibold tabular-nums transition active:scale-95 ${on ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-lowest text-on-surface-variant border border-outline-variant'}">${lbl} <span class="${on ? 'opacity-90' : 'opacity-70'}">${cnt}</span></button>`;
+      }).join('');
+      dtEl.querySelectorAll('[data-day]').forEach((b) => b.addEventListener('click', () => { state.selectedDay = Number(b.dataset.day); renderSchedule(); }));
+
+      // GroupChips (count matches selected day ONLY; keep active filter even at · 0)
+      const counts = new Map();
+      dayItems.forEach((it) => { if (it.group) counts.set(it.group, (counts.get(it.group) || 0) + 1); });
+      if (state.selectedGroup && !counts.has(state.selectedGroup)) counts.set(state.selectedGroup, 0);
+
+      const gcEl = document.getElementById('group-chips');
+      const allBtn = `<button data-g="" class="shrink-0 px-3 py-1 rounded-full text-[12px] tabular-nums border transition ${state.selectedGroup === null ? 'bg-primary-container text-on-primary-container border-primary/30 font-semibold' : 'bg-surface-lowest text-on-surface-variant border-outline-variant font-medium'}">Tất cả · ${dayItems.length}</button>`;
+      const gBtns = Array.from(counts.entries()).map(([g, n]) => {
+        const col = groupColorFor(g);
+        const on = state.selectedGroup === g;
+        return `<button data-g="${esc(g)}" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] tabular-nums border transition ${on ? 'font-semibold' : 'bg-surface-lowest text-on-surface-variant border-outline-variant font-medium'}" style="${on ? `background:${col.bg};color:${col.fg};border-color:${col.border}` : ''}"><span class="w-2 h-2 rounded-full" style="background:${col.bar}"></span><span>${esc(g)} · ${n}</span></button>`;
+      }).join('');
+      gcEl.innerHTML = allBtn + gBtns;
+      gcEl.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => {
+        const val = b.dataset.g;
+        state.selectedGroup = val === '' ? null : (state.selectedGroup === val ? null : val);
+        renderSchedule();
+      }));
+
+      // ItemRow list
+      const visible = state.selectedGroup ? dayItems.filter((x) => x.group === state.selectedGroup) : dayItems;
+      const listEl = document.getElementById('item-list');
+      if (visible.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl p-6 text-center bg-surface-low border border-dashed border-outline space-y-2.5">
+            <div class="w-11 h-11 rounded-2xl bg-primary-container text-on-primary-container mx-auto flex items-center justify-center">${ICONS.calendar}</div>
+            <div class="text-sm font-bold text-on-surface">Chưa có lịch cho ngày này</div>
+            <p class="text-[12px] text-on-surface-variant">Thêm mục lịch mới hoặc chọn nhanh thời gian biểu mẫu 12 bloc.</p>
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <button id="empty-tpl-btn" class="px-3.5 py-2 rounded-full bg-secondary-container text-on-secondary-container text-xs font-semibold">Mở mẫu lịch</button>
+              <button id="empty-add-btn" class="px-3.5 py-2 rounded-full bg-primary text-on-primary text-xs font-semibold">Thêm mới</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('empty-tpl-btn').addEventListener('click', () => { renderTemplateBuckets(); openSheet('template-sheet'); });
+        document.getElementById('empty-add-btn').addEventListener('click', () => openItemSheet(null));
+        return;
+      }
+
+      const pal = palette();
+      listEl.innerHTML = visible.map((it) => {
+        const col = pal[it.colorId] || pal[0];
+        const off = !it.enabled;
+        const gCol = it.group ? groupColorFor(it.group) : null;
+        const showPill = Boolean(it.group && state.selectedGroup !== it.group);
+        return `
+          <div data-item="${it.id}" class="flex items-center gap-2.5 rounded-2xl pr-3 py-2.5 pl-0 overflow-hidden cursor-pointer active:scale-[0.99] transition ${off ? 'bg-surface-low border border-dashed border-outline' : 'm3-card'}">
+            <!-- 4px left accent bar -->
+            <div class="w-[4px] self-stretch rounded-r-full shrink-0" style="${off ? 'border-right: 3px dashed var(--md-outline); width: 6px; opacity: 0.55;' : `background:${col.bar};`}"></div>
+
+            <!-- Content -->
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="text-[11.5px] font-bold tabular-nums ${off ? 'text-on-surface-disabled' : 'text-on-surface-variant'}">${it.startTime}–${it.endTime}</span>
+                ${off ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-disabled text-[10px] font-semibold">${ICONS.bellOff}Đã tắt</span>` : ''}
+              </div>
+              <div class="text-[14px] font-semibold truncate ${off ? 'text-on-surface-disabled' : 'text-on-surface'}">${esc(it.title)}</div>
+              <div class="flex items-center flex-wrap gap-1.5 mt-1 text-[11px] ${off ? 'text-on-surface-disabled' : 'text-on-surface-variant'}">
+                <span>${dayRangeLabel(it.daysOfWeek)}</span>
+                <span>•</span>
+                <span>${remindText(it.remindBeforeMinutes)}</span>
+                ${showPill ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold border" style="background:${gCol.bg};color:${gCol.fg};border-color:${gCol.border}"><span class="w-1.5 h-1.5 rounded-full" style="background:${gCol.bar}"></span>${esc(it.group)}</span>` : ''}
+              </div>
+            </div>
+
+            <!-- M3 Switch Toggle -->
+            <button type="button" data-toggle="${it.id}" class="m3-switch ${off ? 'm3-switch-off' : 'm3-switch-on'}" role="switch" aria-checked="${!off}" aria-label="Bật/tắt báo thức">
+              <span class="m3-switch-thumb"></span>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-toggle]').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const it = state.items.find((x) => x.id === b.dataset.toggle);
+          if (!it) return;
+          it.enabled = !it.enabled;
+          pushToast(it.enabled ? `Đã bật báo thức: ${it.title}` : `Đã tắt báo thức: ${it.title}`, it.enabled ? 'success' : 'info');
+          renderSchedule();
+        });
+      });
+      listEl.querySelectorAll('[data-item]').forEach((r) => r.addEventListener('click', () => openItemSheet(r.dataset.item)));
+    }
+
+    /* =====================================================================
+     * ItemSheet
+     * ===================================================================== */
+    let formDays = new Set([1, 2, 3, 4, 5]), formColor = 0, formSlot = 9;
+    function renderItemFormPickers() {
+      const dEl = document.getElementById('f-days-picker');
+      dEl.innerHTML = DAY_LABELS.map((l, i) => `<button type="button" data-fd="${i}" class="w-9 h-9 rounded-full text-[11px] font-bold transition ${formDays.has(i) ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}">${l}</button>`).join('');
+      dEl.querySelectorAll('[data-fd]').forEach((b) => b.addEventListener('click', () => {
+        const i = Number(b.dataset.fd); formDays.has(i) ? formDays.delete(i) : formDays.add(i); renderItemFormPickers(); updateNotifFormula();
+      }));
+      const cEl = document.getElementById('f-color-picker');
+      cEl.innerHTML = palette().map((c, i) => `<button type="button" data-fc="${i}" class="w-8 h-8 rounded-full flex items-center justify-center border-2 transition ${formColor === i ? 'scale-110 border-on-surface' : 'border-transparent'}" style="background:${c.bar}" title="${c.name}">${formColor === i ? '<span class="w-2 h-2 rounded-full bg-white"></span>' : ''}</button>`).join('');
+      cEl.querySelectorAll('[data-fc]').forEach((b) => b.addEventListener('click', () => { formColor = Number(b.dataset.fc); renderItemFormPickers(); }));
+    }
+
+    function updateNotifFormula() {
+      const firstDay = formDays.size ? Math.min(...Array.from(formDays)) : 0;
+      document.getElementById('f-notif-preview').textContent = `1000 + ${formSlot}×10 + ${firstDay} = ${1000 + formSlot * 10 + firstDay}`;
+    }
+
+    function openItemSheet(id = null) {
+      state.editingItemId = id;
+      const ex = id ? state.items.find((x) => x.id === id) : null;
+      document.getElementById('item-sheet-title').textContent = ex ? 'Chỉnh sửa mục lịch' : 'Thêm mục lịch mới';
+      document.getElementById('f-delete-btn').classList.toggle('hidden', !ex);
+      document.getElementById('f-title-err').classList.add('hidden');
+      document.getElementById('f-days-err').classList.add('hidden');
+      document.getElementById('f-title').value = ex ? ex.title : '';
+      document.getElementById('f-start').value = ex ? ex.startTime : '08:00';
+      document.getElementById('f-end').value = ex ? ex.endTime : '09:30';
+      document.getElementById('f-remind').value = ex ? ex.remindBeforeMinutes : 0;
+      document.getElementById('f-group').value = ex ? ex.group : '';
+      document.getElementById('f-note').value = ex ? ex.note : '';
+      document.getElementById('f-enabled').checked = ex ? ex.enabled : true;
+      formDays = new Set(ex ? ex.daysOfWeek : [state.selectedDay]);
+      formColor = ex ? ex.colorId : 0;
+      if (ex) formSlot = ex.slotNumber;
+      else { const used = new Set(state.items.map((x) => x.slotNumber)); formSlot = 1; while (used.has(formSlot)) formSlot++; }
+      syncItemCounters(); renderItemFormPickers(); updateNotifFormula(); openSheet('item-sheet');
+    }
+
+    function syncItemCounters() {
+      document.getElementById('f-title-count').textContent = `${document.getElementById('f-title').value.length}/${LIMITS.TITLE}`;
+      document.getElementById('f-group-count').textContent = `${document.getElementById('f-group').value.length}/${LIMITS.GROUP}`;
+      document.getElementById('f-note-count').textContent = `${document.getElementById('f-note').value.length}/${LIMITS.NOTE}`;
+      document.getElementById('f-remind-preview').textContent = remindText(document.getElementById('f-remind').value || 0);
+    }
+    ['f-title', 'f-group', 'f-note', 'f-remind'].forEach((id) => document.getElementById(id).addEventListener('input', syncItemCounters));
+
+    document.getElementById('item-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('f-title').value.trim();
+      const tErr = document.getElementById('f-title-err'), dErr = document.getElementById('f-days-err');
+      let ok = true;
+      if (!title || title.length > LIMITS.TITLE) {
+        tErr.textContent = !title ? 'Vui lòng nhập tiêu đề.' : `Tiêu đề tối đa ${LIMITS.TITLE} ký tự.`;
+        tErr.classList.remove('hidden'); ok = false;
+      } else tErr.classList.add('hidden');
+      if (formDays.size === 0) { dErr.textContent = 'Hãy chọn ít nhất 1 ngày lặp.'; dErr.classList.remove('hidden'); ok = false; }
+      else dErr.classList.add('hidden');
+      if (!ok) return;
+
+      const payload = {
+        title,
+        group: document.getElementById('f-group').value.trim().slice(0, LIMITS.GROUP),
+        note: document.getElementById('f-note').value.trim().slice(0, LIMITS.NOTE),
+        startTime: document.getElementById('f-start').value || '08:00',
+        endTime: document.getElementById('f-end').value || '09:00',
+        remindBeforeMinutes: Math.max(0, Math.min(1439, Number(document.getElementById('f-remind').value || 0))),
+        enabled: document.getElementById('f-enabled').checked,
+        daysOfWeek: Array.from(formDays).sort((a, b) => a - b),
+        colorId: formColor,
+      };
+      if (state.editingItemId) {
+        const i = state.items.findIndex((x) => x.id === state.editingItemId);
+        if (i !== -1) state.items[i] = { ...state.items[i], ...payload };
+        pushToast('Đã cập nhật mục lịch.', 'success');
+      } else {
+        state.items.push({ id: 'it-' + Date.now(), slotNumber: formSlot, ...payload });
+        state.dataMode = 'filled'; syncDataBtns();
+        pushToast(`Đã thêm mục mới (slot #${formSlot}).`, 'success');
+      }
+      closeSheet('item-sheet'); renderSchedule();
+    });
+    document.getElementById('f-delete-btn').addEventListener('click', () => {
+      state.items = state.items.filter((x) => x.id !== state.editingItemId);
+      closeSheet('item-sheet'); renderSchedule(); pushToast('Đã xoá mục lịch.');
+    });
+
+    /* =====================================================================
+     * TAB 2: GHI CHÚ
+     * ===================================================================== */
+    function renderNotes() {
+      const q = state.noteQuery.trim().toLowerCase();
+      const sorted = [...state.notes]
+        .filter((n) => !q || n.text.toLowerCase().includes(q))
+        .sort((a, b) => (a.pinned !== b.pinned ? (a.pinned ? -1 : 1) : b.updatedAt - a.updatedAt));
+      document.getElementById('notes-count-label').textContent = `${sorted.length} ghi chú · ghim lên đầu`;
+      const el = document.getElementById('notes-list');
+      if (sorted.length === 0) {
+        el.innerHTML = `<div class="rounded-2xl p-6 text-center bg-surface-low border border-dashed border-outline text-xs text-on-surface-variant">Không tìm thấy ghi chú phù hợp.</div>`;
+        return;
+      }
+      el.innerHTML = sorted.map((n) => `
+        <div class="m3-card rounded-2xl p-3.5 space-y-2 ${n.pinned ? '!border-primary/40 bg-primary-container/25' : ''}">
+          <p class="text-[13px] text-on-surface leading-relaxed whitespace-pre-wrap break-words">${esc(n.text)}</p>
+          <div class="flex items-center justify-between text-[11px] text-on-surface-variant">
+            <span class="tabular-nums">${n.pinned ? '<span class="text-primary font-semibold">Đã ghim</span> · ' : ''}${fmtDate(n.updatedAt)}</span>
+            <div class="flex items-center gap-0.5">
+              <button data-npin="${n.id}" class="p-1.5 rounded-full hover:bg-surface-container ${n.pinned ? 'text-primary' : ''}" title="Ghim">${ICONS.pin}</button>
+              <button data-nedit="${n.id}" class="p-1.5 rounded-full hover:bg-surface-container" title="Sửa">${ICONS.edit}</button>
+              <button data-ndel="${n.id}" class="p-1.5 rounded-full hover:bg-surface-container text-error" title="Xoá">${ICONS.trash}</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      el.querySelectorAll('[data-npin]').forEach((b) => b.addEventListener('click', () => {
+        const n = state.notes.find((x) => x.id === b.dataset.npin); if (n) { n.pinned = !n.pinned; renderNotes(); }
+      }));
+      el.querySelectorAll('[data-ndel]').forEach((b) => b.addEventListener('click', () => {
+        state.notes = state.notes.filter((x) => x.id !== b.dataset.ndel); renderNotes(); pushToast('Đã xoá ghi chú.');
+      }));
+      el.querySelectorAll('[data-nedit]').forEach((b) => b.addEventListener('click', () => {
+        const n = state.notes.find((x) => x.id === b.dataset.nedit); if (!n) return;
+        state.editingNoteId = n.id;
+        document.getElementById('note-sheet-title').textContent = 'Chỉnh sửa ghi chú';
+        document.getElementById('note-input').value = n.text;
+        document.getElementById('note-pin-cb').checked = n.pinned;
+        document.getElementById('note-char-count').textContent = `${n.text.length}/${LIMITS.NOTE}`;
+        document.getElementById('note-err').classList.add('hidden');
+        openSheet('note-sheet');
+      }));
+    }
+    document.getElementById('note-search').addEventListener('input', (e) => { state.noteQuery = e.target.value; renderNotes(); });
+    document.getElementById('btn-open-note-composer').addEventListener('click', () => {
+      state.editingNoteId = null;
+      document.getElementById('note-sheet-title').textContent = 'Ghi chú mới';
+      document.getElementById('note-input').value = '';
+      document.getElementById('note-pin-cb').checked = false;
+      document.getElementById('note-char-count').textContent = `0/${LIMITS.NOTE}`;
+      document.getElementById('note-err').classList.add('hidden');
+      openSheet('note-sheet');
+    });
+    document.getElementById('note-input').addEventListener('input', (e) => {
+      document.getElementById('note-char-count').textContent = `${e.target.value.length}/${LIMITS.NOTE}`;
+    });
+    document.getElementById('note-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = document.getElementById('note-input').value.trim();
+      const err = document.getElementById('note-err');
+      if (!text) { err.textContent = 'Ghi chú rỗng không thể lưu.'; err.classList.remove('hidden'); return; }
+      if (text.length > LIMITS.NOTE) { err.textContent = `Tối đa ${LIMITS.NOTE} ký tự.`; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      const pinned = document.getElementById('note-pin-cb').checked, now = Date.now();
+      if (state.editingNoteId) {
+        const n = state.notes.find((x) => x.id === state.editingNoteId);
+        if (n) { n.text = text; n.pinned = pinned; n.updatedAt = now; }
+        pushToast('Đã cập nhật ghi chú.', 'success');
+      } else {
+        state.notes.unshift({ id: 'n-' + now, text, createdAt: now, updatedAt: now, pinned });
+        pushToast('Đã thêm ghi chú.', 'success');
+      }
+      closeSheet('note-sheet'); renderNotes();
+    });
+
+    /* =====================================================================
+     * TAB 3: POMODORO (250×250 SVG Ring)
+     * ===================================================================== */
+    function renderPomodoro() {
+      const mm = String(Math.floor(state.pomoRemainingSec / 60)).padStart(2, '0');
+      const ss = String(state.pomoRemainingSec % 60).padStart(2, '0');
+      document.getElementById('pomo-clock').textContent = `${mm}:${ss}`;
+
+      const phases = {
+        focus: { label: 'Tập trung', color: 'var(--md-primary)', badge: 'bg-primary-container text-on-primary-container' },
+        short: { label: 'Nghỉ ngắn 5p', color: 'var(--md-secondary)', badge: 'bg-secondary-container text-on-secondary-container' },
+        long:  { label: 'Nghỉ dài 15p', color: 'var(--md-tertiary)', badge: 'bg-tertiary-container text-on-tertiary-container' },
+      };
+      const meta = phases[state.pomoPhase];
+      const badge = document.getElementById('pomo-phase-badge');
+      badge.textContent = meta.label;
+      badge.className = `px-3 py-0.5 rounded-full text-[11px] font-bold mb-2 ${meta.badge}`;
+
+      const ring = document.getElementById('pomo-ring-progress');
+      const pct = state.pomoTotalSec > 0 ? 1 - state.pomoRemainingSec / state.pomoTotalSec : 0;
+      ring.style.stroke = meta.color;
+      ring.style.strokeDashoffset = String(RING_C * pct);
+
+      document.getElementById('pomo-toggle-label').textContent = state.pomoRunning ? 'Tạm dừng' : 'Bắt đầu';
+      document.getElementById('pomo-toggle-icon').innerHTML = state.pomoRunning ? ICONS.pause : ICONS.play;
+      document.querySelectorAll('.pomo-preset-btn').forEach((b) => {
+        const on = Number(b.dataset.pomoPreset) === state.pomoPreset;
+        b.className = `pomo-preset-btn px-4 py-1.5 rounded-full text-xs font-semibold transition ${on ? 'bg-surface-lowest text-primary shadow-sm' : 'text-on-surface-variant'}`;
+      });
+      document.getElementById('pomo-cycle-dots').innerHTML = [0,1,2,3].map((i) => `<span class="w-2.5 h-2.5 rounded-full ${i < state.pomoCycle ? 'bg-primary' : 'bg-surface-highest'}"></span>`).join('');
+      document.getElementById('pomo-stat-sessions').textContent = String(state.pomoSessions);
+      document.getElementById('pomo-stat-minutes').textContent = String(state.pomoMinutes);
+
+      const bars = [25, 50, 75, 25, 0, 100, Math.min(100, state.pomoMinutes)];
+      document.getElementById('pomo-mini-bars').innerHTML = bars.map((v, i) => `
+        <div class="flex-1 h-full flex items-end">
+          <div class="w-full rounded-t-lg transition-all ${i === 6 ? 'bg-primary' : 'bg-primary-container border border-primary/20'}" style="height:${Math.max(10, v)}%"></div>
+        </div>
+      `).join('');
+    }
+    const stopPomo = () => { clearInterval(state.pomoTimer); state.pomoTimer = null; state.pomoRunning = false; };
+    function nextPomoPhase() {
+      stopPomo();
+      if (state.pomoPhase === 'focus') {
+        state.pomoSessions++; state.pomoMinutes += state.pomoPreset;
+        state.pomoCycle = (state.pomoCycle % 4) + 1;
+        state.pomoPhase = state.pomoCycle === 4 ? 'long' : 'short';
+        state.pomoTotalSec = state.pomoRemainingSec = (state.pomoPhase === 'long' ? 15 : 5) * 60;
+        pushToast(state.pomoPhase === 'long' ? 'Đủ 4 phiên! Nghỉ dài 15 phút.' : 'Hoàn thành phiên! Nghỉ ngắn 5 phút.', 'success');
+      } else {
+        state.pomoPhase = 'focus';
+        state.pomoTotalSec = state.pomoRemainingSec = state.pomoPreset * 60;
+        pushToast('Hết giờ nghỉ — sẵn sàng tập trung.');
+      }
+      renderPomodoro();
+    }
+    document.querySelectorAll('.pomo-preset-btn').forEach((b) => b.addEventListener('click', () => {
+      stopPomo(); state.pomoPreset = Number(b.dataset.pomoPreset); state.pomoPhase = 'focus';
+      state.pomoTotalSec = state.pomoRemainingSec = state.pomoPreset * 60; renderPomodoro();
+    }));
+    document.getElementById('pomo-toggle-btn').addEventListener('click', () => {
+      if (state.pomoRunning) stopPomo();
+      else {
+        state.pomoRunning = true;
+        state.pomoTimer = setInterval(() => {
+          state.pomoRemainingSec--;
+          if (state.pomoRemainingSec <= 0) nextPomoPhase();
+          else renderPomodoro();
+        }, 1000);
+      }
+      renderPomodoro();
+    });
+    document.getElementById('pomo-reset-btn').addEventListener('click', () => {
+      stopPomo(); state.pomoPhase = 'focus'; state.pomoTotalSec = state.pomoRemainingSec = state.pomoPreset * 60; renderPomodoro();
+    });
+    document.getElementById('pomo-skip-btn').addEventListener('click', nextPomoPhase);
+
+    /* =====================================================================
+     * TAB 4: TÀI KHOẢN & AuthSheet
+     * ===================================================================== */
+    function renderAccount() {
+      document.getElementById('account-body').innerHTML = `
+        <div class="rounded-2xl p-3.5 bg-warning-container text-on-warning-container border border-warning/25 space-y-1 text-[12px] leading-relaxed">
+          <div class="flex items-center gap-2 font-bold">
+            <span class="px-2 py-0.5 rounded-full bg-warning text-white text-[10px]">MÔ PHỎNG</span>
+            <span>Cloud chưa gắn biến môi trường</span>
+          </div>
+          <p class="opacity-90">Thiếu <code>VITE_SUPABASE_*</code> nên trạng thái tài khoản sẽ quên khi tải lại trang. Lịch ngoại tuyến trên máy vẫn giữ nguyên.</p>
+        </div>
+
+        <div class="m3-card rounded-2xl p-3.5 space-y-2.5">
+          <div class="text-xs font-bold text-on-surface">Đăng nhập Email (OTP 6 chữ số)</div>
+          <p class="text-[11.5px] text-on-surface-variant leading-relaxed">Không dùng Google/OAuth và không mở trình duyệt ngoài. Mọi thao tác diễn ra trong ứng dụng.</p>
+          <button id="btn-open-auth" class="w-full py-2.5 rounded-full bg-primary text-on-primary text-xs font-semibold active:scale-[0.98] transition">Đăng nhập / Đăng ký bằng email</button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-on-surface">Danh sách bản chụp (giữ 30 bản, không ghi đè)</span>
+            <button id="btn-upload-snap" class="px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container text-[11px] font-semibold">Tải lên bản chụp mới</button>
+          </div>
+          ${state.snapshots.map((sn) => `
+            <div class="m3-card rounded-2xl p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[12px] font-bold text-on-surface tabular-nums">${sn.created_at}</div>
+                <div class="text-[11px] text-on-surface-variant tabular-nums">${sn.item_count} mục · ${sn.note_count} ghi chú · ${(sn.bytes / 1024).toFixed(1)} KB</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-sres="${sn.id}" class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-semibold">Khôi phục</button>
+                <button data-sdel="${sn.id}" class="p-1.5 rounded-full bg-surface-container text-error">${ICONS.trash}</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <p class="text-[11px] text-on-surface-variant px-1 leading-relaxed">
+          Giao diện (<code class="font-semibold">tempinum:v1:theme</code>) ở lại máy; phiên Pomodoro đang chạy (<code class="font-semibold">session</code>) không bao giờ được tải lên.
+        </p>
+      `;
+      document.getElementById('btn-open-auth').addEventListener('click', () => {
+        state.authOtpStep = false; state.authMode = 'signin'; renderAuthUI(); openSheet('auth-sheet');
+      });
+      document.getElementById('btn-upload-snap').addEventListener('click', () => {
+        const now = new Date();
+        state.snapshots.unshift({
+          id: 'sn-' + Date.now(),
+          created_at: `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
+          item_count: state.items.length, note_count: state.notes.length, bytes: 4320,
+        });
+        renderAccount(); pushToast('Đã tạo bản chụp mới (mô phỏng).', 'success');
+      });
+      document.querySelectorAll('[data-sres]').forEach((b) => b.addEventListener('click', () => pushToast('Đã mô phỏng khôi phục bản chụp.', 'success')));
+      document.querySelectorAll('[data-sdel]').forEach((b) => b.addEventListener('click', () => {
+        state.snapshots = state.snapshots.filter((x) => x.id !== b.dataset.sdel); renderAccount(); pushToast('Đã xoá bản chụp.');
+      }));
+    }
+
+    function renderAuthUI() {
+      const titles = { signin: 'Đăng nhập bằng email', signup: 'Tạo tài khoản', reset: 'Quên mật khẩu' };
+      document.getElementById('auth-title').textContent = state.authOtpStep ? 'Xác thực mã OTP 6 số' : titles[state.authMode];
+      document.getElementById('auth-tabs').classList.toggle('hidden', state.authOtpStep);
+      document.getElementById('auth-cred-wrap').classList.toggle('hidden', state.authOtpStep);
+      document.getElementById('auth-otp-wrap').classList.toggle('hidden', !state.authOtpStep);
+      document.getElementById('a-pass-wrap').classList.toggle('hidden', state.authMode === 'reset');
+      document.getElementById('auth-submit-btn').textContent = state.authOtpStep ? 'Xác nhận mã' : 'Tiếp tục';
+      document.querySelectorAll('.auth-mode-btn').forEach((b) => {
+        const on = b.dataset.authMode === state.authMode;
+        b.className = `auth-mode-btn py-1.5 rounded-lg text-[11px] font-semibold transition ${on ? 'bg-surface-lowest text-primary shadow-sm' : 'text-on-surface-variant'}`;
+      });
+    }
+    document.querySelectorAll('.auth-mode-btn').forEach((b) => b.addEventListener('click', () => { state.authMode = b.dataset.authMode; renderAuthUI(); }));
+    document.getElementById('auth-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!state.authOtpStep) {
+        const em = document.getElementById('a-email').value.trim(), pw = document.getElementById('a-pass').value;
+        const eErr = document.getElementById('a-email-err'), pErr = document.getElementById('a-pass-err');
+        let ok = true;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { eErr.textContent = 'Email chưa đúng định dạng.'; eErr.classList.remove('hidden'); ok = false; } else eErr.classList.add('hidden');
+        if (state.authMode !== 'reset' && pw.length < 6) { pErr.textContent = 'Mật khẩu tối thiểu 6 ký tự.'; pErr.classList.remove('hidden'); ok = false; } else pErr.classList.add('hidden');
+        if (!ok) return;
+        document.getElementById('otp-email-label').textContent = em;
+        state.authOtpStep = true; renderAuthUI();
+      } else {
+        const otp = document.getElementById('a-otp').value.trim(), oErr = document.getElementById('a-otp-err');
+        if (!/^\d{6}$/.test(otp)) { oErr.textContent = 'Vui lòng nhập đủ 6 chữ số.'; oErr.classList.remove('hidden'); return; }
+        oErr.classList.add('hidden'); closeSheet('auth-sheet'); pushToast('Xác thực OTP thành công (mô phỏng).', 'success');
+      }
+    });
+
+    /* =====================================================================
+     * TemplateSheet (4 buckets + preview-only continuation lines)
+     * ===================================================================== */
+    const BUCKETS = [
+      { label: 'Sáng (< 11:00)', s: 0, e: 11 * 60 },
+      { label: 'Trưa (11:00–13:59)', s: 11 * 60, e: 14 * 60 },
+      { label: 'Chiều (14:00–17:59)', s: 14 * 60, e: 18 * 60 },
+      { label: 'Tối (≥ 18:00)', s: 18 * 60, e: 24 * 60 },
+    ];
+    function renderTemplateBuckets() {
+      document.querySelectorAll('.tpl-tab-btn').forEach((b) => {
+        const on = b.dataset.tplKey === state.templateKey;
+        b.className = `tpl-tab-btn py-2 rounded-lg text-[11.5px] font-semibold transition ${on ? 'bg-surface-lowest text-primary shadow-sm' : 'text-on-surface-variant'}`;
+      });
+      const list = TEMPLATES[state.templateKey], pal = palette();
+      document.getElementById('template-buckets').innerHTML = BUCKETS.map((bk) => {
+        const rows = [];
+        list.forEach((b) => {
+          const bs = toMin(b.startTime), be = toMin(b.endTime);
+          if (bs >= bk.s && bs < bk.e) rows.push({ type: 'start', b });
+          else if (bs < bk.s && be > bk.s) rows.push({ type: 'cont', b });
+        });
+        if (!rows.length) return '';
+        return `
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wide text-on-surface-variant">${bk.label}</div>
+            ${rows.map(({ type, b }) => {
+              if (type === 'cont') return `<div class="pl-3 py-1 text-[11px] italic text-on-surface-variant border-l-2 border-dashed border-outline-variant">${esc(b.title)} · kéo dài đến ${b.endTime}</div>`;
+              const c = pal[b.colorId] || pal[0];
+              return `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-surface-low border border-outline-variant text-[12px]"><div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full shrink-0" style="background:${c.bar}"></span><span class="font-medium text-on-surface truncate">${esc(b.title)}</span></div><span class="flex items-center gap-1 shrink-0 tabular-nums text-[11px] text-on-surface-variant">${b.startTime}–${b.endTime}${b.enabled ? `<span class="text-primary">${ICONS.bell}</span>` : ''}</span></div>`;
+            }).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+    document.querySelectorAll('.tpl-tab-btn').forEach((b) => b.addEventListener('click', () => { state.templateKey = b.dataset.tplKey; renderTemplateBuckets(); }));
+    document.getElementById('btn-apply-template').addEventListener('click', () => {
+      const blocks = TEMPLATES[state.templateKey];
+      const used = new Set(state.items.map((x) => x.slotNumber));
+      let slot = 1, alerts = 0;
+      blocks.forEach((b) => {
+        while (used.has(slot)) slot++; used.add(slot);
+        if (b.enabled) alerts++;
+        state.items.push({ id: 'tpl-' + slot + '-' + Date.now(), slotNumber: slot, title: b.title, daysOfWeek: [0,1,2,3,4,5,6], startTime: b.startTime, endTime: b.endTime, remindBeforeMinutes: 0, note: 'Nối thêm từ mẫu.', enabled: b.enabled, colorId: b.colorId, group: b.group });
+      });
+      state.dataMode = 'filled'; syncDataBtns(); closeSheet('template-sheet'); renderSchedule();
+      pushToast(`Đã nối thêm ${blocks.length} bloc (${alerts} báo thức), giữ nguyên slot cũ.`, 'success');
+    });
+
+    /* =====================================================================
+     * NAVIGATION, SHEETS & GLOBAL WIRING
+     * ===================================================================== */
+    function switchTab(k) {
+      state.activeTab = k;
+      ['schedule', 'notes', 'pomodoro', 'account', 'settings'].forEach((id) => document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== k));
+      document.querySelectorAll('.nav-tab').forEach((b) => {
+        const on = b.dataset.navTab === k;
+        b.querySelector('.nav-pill').className = `nav-pill px-4 py-1 rounded-full transition-colors duration-200 flex items-center justify-center ${on ? 'bg-primary-container text-on-primary-container' : 'text-on-surface-variant'}`;
+        b.className = `nav-tab flex-1 flex flex-col items-center justify-center gap-0.5 py-1 transition ${on ? 'text-on-surface' : 'text-on-surface-variant'}`;
+      });
+    }
+    const openSheet = (id) => document.getElementById(id).classList.add('open');
+    const closeSheet = (id) => document.getElementById(id).classList.remove('open');
+
+    document.querySelectorAll('[data-nav-tab]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.navTab)));
+    document.querySelectorAll('[data-close-sheet]').forEach((b) => b.addEventListener('click', () => closeSheet(b.dataset.closeSheet)));
+    document.querySelectorAll('.sheet-backdrop').forEach((bd) => bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); }));
+
+    document.getElementById('fab-add-item').addEventListener('click', () => openItemSheet(null));
+    document.getElementById('btn-sync-header').addEventListener('click', () => pushToast('Đã đồng bộ bằng diff: lịch nhắc đang khớp.'));
+    document.getElementById('btn-open-templates').addEventListener('click', () => { renderTemplateBuckets(); openSheet('template-sheet'); });
+    document.getElementById('btn-test-alarm').addEventListener('click', () => pushToast('Đã hẹn thông báo thử (ID 999) sau 5 giây.'));
+    document.getElementById('btn-sync-alarms').addEventListener('click', () => pushToast('Đồng bộ lại báo thức bằng diff thành công.', 'success'));
+    document.getElementById('btn-mock-import').addEventListener('click', () => pushToast('Nhập JSON: khôi phục lịch & ghi chú, giữ nguyên thống kê Pomodoro trên máy.', 'warning'));
+    document.getElementById('btn-open-export').addEventListener('click', () => {
+      const json = { app: 'tempinum', version: 4, items: state.items.slice(0, 2), notes: state.notes.slice(0, 1), pomodoro: { cycle: state.pomoCycle, presetMinutes: state.pomoPreset, days: { '2026-12-29': { sessions: state.pomoSessions, minutes: state.pomoMinutes } } } };
+      document.getElementById('export-json-pre').textContent = JSON.stringify(json, null, 2);
+      openSheet('export-sheet');
+    });
+    document.getElementById('btn-copy-export').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = document.getElementById('export-json-pre').textContent;
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      pushToast('Đã sao chép JSON v4 vào khay nhớ tạm.', 'success');
+    });
+
+    document.querySelectorAll('[data-insp-theme]').forEach((b) => b.addEventListener('click', () => { state.themePref = b.dataset.inspTheme; applyTheme(); }));
+    document.querySelectorAll('[data-set-theme]').forEach((b) => b.addEventListener('click', () => { state.themePref = b.dataset.setTheme; applyTheme(); }));
+    document.querySelectorAll('[data-insp-data]').forEach((b) => b.addEventListener('click', () => { state.dataMode = b.dataset.inspData; syncDataBtns(); renderSchedule(); }));
+    document.getElementById('insp-toast-btn').addEventListener('click', () => {
+      pushToast(['Đã cập nhật mục lịch — vuốt ngang để đóng.', 'Giữ ngón tay để tạm dừng bộ đếm 6 giây.'], 'info');
+    });
+
+    document.querySelectorAll('[data-icon]').forEach((el) => { if (ICONS[el.dataset.icon]) el.innerHTML = ICONS[el.dataset.icon]; });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (state.themePref === 'auto') applyTheme(); });
+
+    // Initial mount (Light theme default)
+    applyTheme();
+    syncDataBtns();
+    switchTab('schedule');
+    renderNotes();
+    renderPomodoro();
+    renderAccount();
+  </script>
+</body>
+</html>
