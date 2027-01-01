@@ -55,7 +55,7 @@ should_measure() {
     return 1
   fi
   if [[ $status != DONE ]]; then
-    emit SKIP "$1 ($2 chưa DONE)"
+    emit SKIP "$1 ($2 not DONE)"
     return 1
   fi
   return 0
