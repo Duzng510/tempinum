@@ -1,1 +1,113 @@
 # tempinum
+
+Weekly recurring schedule + Pomodoro that runs offline on Android. Reminders fire even when the app is closed: alerts are scheduled through `@capacitor/local-notifications`; the app never watches the clock.
+
+Single user, local only. Data lives in the device's `localStorage`; the only way out is a JSON export. No login, no account, no cloud.
+
+**Status:** skeleton (T001) — Vite + React + TypeScript build only. Features land in roadmap order: `docs/TASKS.md`, spec in `docs/SPEC.md`.
+
+## Requirements
+
+- Node.js 22.12+ (CI runs 24) and npm.
+- Android build (from T011): Android SDK + JDK 21 (`build-apk.yml` pins `JAVA_VERSION` in CI).
+
+## Quickstart
+
+```sh
+npm ci             # install from the committed lockfile
+npm run dev        # Vite dev server
+npm run build      # production build -> dist/
+npm run typecheck  # tsc --noEmit
+npm run test       # vitest run (environment: node; jsdom is rejected by design)
+```
+
+Check command — the single gate, added by T002: `bash tools/verify.sh`.
+
+## Data contract
+
+Copyable without reading `src/`. Types live in `src/types.ts`; the three item limits are declared once in `src/store.ts` (T006).
+
+### Storage keys (`localStorage`)
+
+| Key | Content |
+| --- | --- |
+| `tempinum:v2:items` | main schedule — array of `Item` |
+| `tempinum:v1:items` | legacy schedule — read-only source for the v1 -> v2 migration |
+| `tempinum:v1:notes` | notes — array of `Note` |
+| `tempinum:v1:pomodoro` | pomodoro statistics |
+| `tempinum:v1:theme` | `auto` \| `light` \| `dark` (default `auto`) |
+| `tempinum:v2:items:corrupt:<ts>` | archived undecodable bytes (items) |
+| `tempinum:v1:notes:corrupt:<ts>` | archived undecodable bytes (notes) |
+
+### Item
+
+| Field | Type | Rule |
+| --- | --- | --- |
+| `id` | string | unique |
+| `slotNumber` | integer | >= 0, unique — seeds notification IDs |
+| `title` | string | <= 120 characters |
+| `daysOfWeek` | integer[] | 0 = Sunday ... 6 = Saturday |
+| `startTime` | string | `HH:MM` (24h) |
+| `endTime` | string | `HH:MM` (24h) |
+| `remindBeforeMinutes` | integer | 0-1439 (0 reads "Đúng giờ") |
+| `note` | string | <= 500 characters |
+| `enabled` | boolean | |
+| `colorId` | integer | 0-7, index into the fixed 8-colour palette |
+| `group` | string | free-form, <= 24 characters; empty = uncategorised |
+
+Limits declared once in `src/store.ts`: title 120, note 500, group 24.
+
+### Notification ID formula
+
+`1000 + slotNumber * 10 + weekday` (weekday 0-6).
+
+Reserved IDs: `999` = test button, `950` = pomodoro. Neither reserved ID may be produced by the slot formula.
+
+The formula cannot collide for `0 <= weekday <= 6` and `slotNumber >= 0` — validation happens in the input parser, the arithmetic is not patched. Max slot count and alerts per day: not decided yet (owner).
+
+### Migration v1 -> v2
+
+Read `tempinum:v1:items`, fill `colorId = 0` and `group = ""`, write to `tempinum:v2:items`. The v1 key is never touched, so `slotNumber` and the alert schedule stay intact.
+
+### Corrupt is not empty
+
+Bytes the app cannot decode (broken JSON, value not an array, row failing the schema) are reported as corrupt, not empty: the surviving part is still shown, nothing is written back, and the original bytes are copied to `...:corrupt:<timestamp>`. Auto-save resumes on the next deliberate user action; the toast names the archive key. A key that was never written = empty schedule, which is valid.
+
+### Export / import JSON — `version: 4`
+
+```json
+{
+  "app": "tempinum",
+  "version": 4,
+  "items": [],
+  "notes": [],
+  "pomodoro": { "days": { "YYYY-MM-DD": { "sessions": 0, "minutes": 0 } } }
+}
+```
+
+- Top-level metadata: `"app": "tempinum"` and `"version": 4`; blocks: `items`, `notes`, `pomodoro`.
+- A file without `app` is rejected — not a soft warning.
+- Import still accepts v1/v2/v3 files. Missing `notes` key -> device notes stay untouched; `"notes": []` -> notes are deleted deliberately.
+- `pomodoro` is read the same way and written as absent (not `null`) when there is nothing to say; `"days": {}` is a genuinely empty history.
+- Import restores schedule + notes but leaves the device's pomodoro statistics intact. A running pomodoro never travels in a file (`endsAt` is an absolute stamp from another machine) — the toast says so.
+- `"items": []` is a backup of a cleaned schedule and restores exactly that. A file whose rows are all invalid is rejected (importing it would be a wipe).
+- Missing or duplicate `slotNumber` is re-assigned; duplicate `id` gets a new id; the import reports how many were re-assigned.
+- Three sample items load only when neither items key has ever existed — deleting all items never re-seeds.
+
+### Note
+
+Shape: `{ id, text, createdAt, updatedAt, pinned }`. `text` cap 500 (same as an item note). An empty note is never saved. `updatedAt` is never earlier than `createdAt`; both stamps are clamped into the range a `Date` can represent.
+
+Order: pinned first, then most recently updated — in the panel, in the key, and in the export file. Notes are not linked to items and take no part in the v1 -> v2 migration.
+
+## Configuration
+
+No environment variables, no accounts, no cloud. Runtime state is the `localStorage` keys above; theme preference lives in `tempinum:v1:theme` (`auto` | `light` | `dark`).
+
+## Check command
+
+`bash tools/verify.sh` — single gate (added by T002). CI runs the same script as the required check `verify`.
+
+## Licence
+
+All Rights Reserved. See `LICENSE`.
