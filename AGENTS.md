@@ -46,7 +46,7 @@ Vite + React 19 + TypeScript 7 (no compiler API, no tsserver), Tailwind CSS v4, 
 
 | Law | Repo-specific specialization | Approved | Revisit |
 | --- | --- | --- | --- |
-| L02 | Registry-driven skips: `SKIP (<Tnnn> chưa DONE)` reads the row's `Status` cell in `docs/TASKS.md`; `SKIP (pre-init)` while the repo has no commit (whole run `GATE: SKIP (pre-init)`, exit 2); `SKIP (chưa đo)` stays an allowed reason but prints nothing since 2027-01-01 — the owner set the bundle caps (L25). | owner, spec §5 (2027-01-01) | repo gets its first commit; all rows DONE |
+| L02 | Registry-driven skips: `SKIP (<Tnnn> not DONE)` reads the row's `Status` cell in `docs/TASKS.md`; `SKIP (pre-init)` while the repo has no commit (whole run `GATE: SKIP (pre-init)`, exit 2); `SKIP (not measured)` stays an allowed reason but prints nothing since 2027-01-01 — the owner set the bundle caps (L25). | owner, spec §5 (2027-01-01) | repo gets its first commit; all rows DONE |
 | L04 | Failing-first tests are not required for prose/markdown or pure styling edits; new or modified required gate/security checks must prove they can fail on a seeded fixture. | owner, spec §4/§7 (2027-01-01) | — |
 | L10 | Branch protection on `main`: require PR + required status check `verify`; owner bypass expected. Agent works on branches and opens PRs; never pushes `main`. | owner, spec §1 (2027-01-01) | — |
 | L17 | Secret scan scope: full tracked-file content plus sensitive file names in the git index, on every gate run (local + CI). | owner, spec §5 (2027-01-01) | — |
@@ -57,7 +57,7 @@ Vite + React 19 + TypeScript 7 (no compiler API, no tsserver), Tailwind CSS v4, 
 - Linter for `src/`: none yet — adding one needs the owner's yes (L18).
 - Component smoke test: jsdom is rejected by design; UI is verified in a real browser at 390x844 plus human-eye parity on `docs/ui/baseline/`; the gate only checks tokens.
 - Device-or-emulator smoke (`Mobile / embedded`): manual device note with evidence in the T016 task doc; the dev machine has no Android SDK or device.
-- Bundle-size budget: measured and scored against `tools/bundle-budget.json` since 2027-01-01 — closed as an open item, no longer printed as `SKIP (chưa đo)`.
+- Bundle-size budget: measured and scored against `tools/bundle-budget.json` since 2027-01-01 — closed as an open item, no longer printed as `SKIP (not measured)`.
 
 ## Skill routing
 
