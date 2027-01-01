@@ -1,0 +1,21 @@
+# Backlog
+
+| ID | Task | Status | Notes/PR |
+| --- | --- | --- | --- |
+| T001 | Vite + React skeleton that builds; README is the data contract; package.json + one npm install -> package-lock.json; ADR 0001-0002 | DOING | PR #1 |
+| T002 | tools/verify.sh + preconditions + registry shape + secret scan + gate.yml frame | TODO | |
+| T003 | Repo text in English (UI stays Vietnamese) | TODO | |
+| T004 | Vendor prototype + port 32 --md-* tokens to @theme; self-host Be Vietnam Pro; inline-hex law | TODO | |
+| T005 | Clone 4 tabs + 4 sheets from the prototype with mock data | TODO | |
+| T006 | src/store.ts — schema, keys, export format | TODO | |
+| T007 | src/notes.ts + src/pomodoro.ts + src/syncGuard.ts | TODO | |
+| T008 | src/time.ts -> templates.ts -> templateBuckets.ts | TODO | |
+| T009 | src/toastDrag.ts -> src/useToasts.ts | TODO | |
+| T010 | Schedule + pomodoro screens drop mocks and read src/store.ts | TODO | |
+| T011 | capacitor.config.ts + npx cap add android + three manifest declarations | TODO | |
+| T012 | Alert sync by diff (alertDiff) | TODO | |
+| T013 | src/notifications.ts | TODO | |
+| T014 | Re-check tokens + type scale on real screens | TODO | |
+| T015 | Bottom nav on real data + split App.tsx into screens | TODO | |
+| T016 | Capacitor + APK; first device smoke | TODO | |
+| T017 | README Licence + holder/year | TODO | |
