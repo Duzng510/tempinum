@@ -27,6 +27,8 @@ Vite + React 19 + TypeScript 7 (no compiler API, no tsserver), Tailwind CSS v4, 
 
 - `src/` — flat application code. `src/` and `src/components/` are the only folders inside `src/` (no `src/lib`, no `src/hooks`). Tests `src/*.test.ts` sit next to the module they test.
 - `src/components/` — UI components.
+- `public/fonts/` — self-hosted Be Vietnam Pro woff2 subsets + `OFL.txt` (from T004; the owner approved this top-level directory on 2027-01-01, L103). 101,528 B against the 110,000 B fonts cap — a fourth weight or a `latin-ext` subset does not fit.
+- `src/index.css` imports Tailwind with `source(none)` + explicit `@source` roots (`index.html`, `src/**/*.{ts,tsx}`) and declares the ladder in `@theme static`. Do not widen those roots to the work tree: `docs/ui/prototype.html` is a pinned reference, and automatic detection put ~18.7 KB of dead utilities into the bundle before the fix.
 - `docs/` — spec, house rules, backlog, ADRs (`docs/adr/`), optional task docs (`docs/tasks/TNNN-<slug>.md`), UI prototype + baseline (`docs/ui/`).
 - `tools/` — `.mjs` helper scripts, `tools/verify.sh` (the single gate; reports only, never modifies the tree) and `tools/bundle-budget.json` (the bundle caps the gate scores `dist/` against; owner-owned under L24-lite).
 - `.github/workflows/` — `gate.yml` (required check `verify`) and `build-apk.yml` (post-merge APK build).
