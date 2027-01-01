@@ -3,7 +3,7 @@
 set -uo pipefail
 export LC_ALL=C
 
-CHECKS=(preconditions "registry shape" typecheck "unit tests" "secret scan" "token law" "vite build" "bundle sizes" "gate writes nothing")
+CHECKS=(preconditions "registry shape" typecheck "unit tests" "secret scan" "token law" "vite build" "bundle sizes" "offline assets" "gate writes nothing")
 
 gate_aborted() {
   printf 'FAIL  %s\nGATE: FAIL (1 check(s) failed, 0 pass, 0 skip)\n' "$1"
@@ -167,28 +167,78 @@ fi
 
 # 6. token-parity law (spec §5): no --* use outside @theme in src/, no inline hex in a component.
 check_tokens() {
-  local declared used undeclared hex
+  local declared used undeclared hex expected actual pin_problems=""
   declared=$(awk '
     started && /^[ \t]*}/ { started = 0 }
     started && match($0, /^[ \t]*--[A-Za-z0-9-]+[ \t]*:/) {
       name = substr($0, RSTART, RLENGTH); gsub(/[ \t:]/, "", name); sub(/^--/, "", name); print name
     }
-    /@theme/ { started = 1 }
+    /^[[:space:]]*@theme([[:space:]]|$)/ { started = 1 }
   ' src/index.css 2>/dev/null | sort -u | grep .)
   used=$(grep -rhoE 'var\(--[A-Za-z0-9-]+' src --include='*.css' --include='*.ts' --include='*.tsx' 2>/dev/null |
     sed 's/^var(--//' | sort -u | grep .)
   undeclared=$(comm -23 <(printf '%s\n' "$used") <(printf '%s\n' "$declared") | grep .)
   hex=$(grep -rnE '#[0-9a-fA-F]{3,8}\b' src --include='*.tsx' 2>/dev/null)
-  if [[ -z $undeclared && -z $hex ]]; then
-    emit PASS "token law ($(printf '%s\n' "$declared" | grep -c .) declared tokens)"
+
+  # The vendored prototype is a static reference pinned by sha256 (spec §5), never a runtime asset.
+  if [[ ! -f docs/ui/prototype.sha256 ]]; then
+    pin_problems+="docs/ui/prototype.sha256 is absent — nothing pins docs/ui/prototype.html"$'\n'
+  elif [[ ! -f docs/ui/prototype.html ]]; then
+    pin_problems+="docs/ui/prototype.html is absent but still pinned"$'\n'
+  else
+    expected=$(tr -cd '0-9a-fA-F' <docs/ui/prototype.sha256 | head -c 64)
+    if [[ ! $expected =~ ^[0-9a-f]{64}$ ]]; then
+      pin_problems+="docs/ui/prototype.sha256 does not hold a 64-hex sha256"$'\n'
+    elif command -v sha256sum >/dev/null 2>&1; then
+      actual=$(sha256sum docs/ui/prototype.html | cut -d' ' -f1)
+      [[ $actual == "$expected" ]] || pin_problems+="docs/ui/prototype.html drifted from its pin: $actual != $expected"$'\n'
+    elif command -v shasum >/dev/null 2>&1; then
+      actual=$(shasum -a 256 docs/ui/prototype.html | cut -d' ' -f1)
+      [[ $actual == "$expected" ]] || pin_problems+="docs/ui/prototype.html drifted from its pin: $actual != $expected"$'\n'
+    else
+      pin_problems+="no sha256 tool on PATH (sha256sum or shasum) — the pin cannot be verified"$'\n'
+    fi
+  fi
+
+  if [[ -z $undeclared && -z $hex && -z $pin_problems ]]; then
+    emit PASS "token law ($(printf '%s\n' "$declared" | grep -c .) declared tokens, prototype pinned)"
   else
     emit FAIL "token law"
     [[ -n $undeclared ]] && detail "$(printf '%s\n' "$undeclared" | sed 's/^/token used outside @theme: --/')"
     [[ -n $hex ]] && detail "inline hex in .tsx:
 $hex"
+    [[ -n $pin_problems ]] && detail "$pin_problems"
   fi
 }
 if should_measure "token law" T004; then check_tokens; fi
+
+# 6b. offline law (spec §5, T004 acceptance): the shipped artifact must fetch nothing off-device.
+# Bundled React carries w3.org namespace literals, so only loadable references count: an
+# attribute in the HTML entry or a url() in the emitted CSS. Called after the build.
+check_offline() {
+  local build_rc=$1 hits files=()
+  if (( build_rc != 0 )); then
+    emit FAIL "offline assets — no artifact to read (vite build exited $build_rc)"
+    return
+  fi
+  if [[ ! -d dist ]]; then
+    emit FAIL "offline assets — dist/ absent after a passing build"
+    return
+  fi
+  mapfile -t files < <(find dist -type f \( -name '*.html' -o -name '*.css' \) | sort)
+  if (( ${#files[@]} == 0 )); then
+    emit FAIL "offline assets — dist/ holds no html or css to read"
+    return
+  fi
+  hits=$(grep -honE '(src|href)[[:space:]]*=[[:space:]]*["'"'"']?(https?:)?//[^"'"'"' >]+|url\(["'"'"']?(https?:)?//[^)"'"'"']+' \
+    "${files[@]}" 2>/dev/null | head -n 12)
+  if [[ -z $hits ]]; then
+    emit PASS "offline assets (${#files[@]} html/css artifact(s), no off-device reference)"
+  else
+    emit FAIL "offline assets — the built page loads something external"
+    detail "$hits"
+  fi
+}
 
 # 7-8. build, then the bundle measurement against the caps the owner set (L25).
 sum_groups() {
@@ -268,6 +318,10 @@ build_rc=$LAST_RC
 
 if should_measure "bundle sizes" T001; then
   check_bundle "$build_rc"
+fi
+
+if should_measure "offline assets" T004; then
+  check_offline "$build_rc"
 fi
 
 # 9. self-check: the gate cannot certify a tree it rewrote.
