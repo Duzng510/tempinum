@@ -2,8 +2,8 @@
 
 | ID | Task | Status | Notes/PR |
 | --- | --- | --- | --- |
-| T001 | Vite + React skeleton that builds; README is the data contract; package.json + one npm install -> package-lock.json; ADR 0001-0002 | DOING | PR #1 |
-| T002 | tools/verify.sh + preconditions + registry shape + secret scan + gate.yml frame | TODO | |
+| T001 | Vite + React skeleton that builds; README is the data contract; package.json + one npm install -> package-lock.json; ADR 0001-0002 | DONE | PR #1 |
+| T002 | tools/verify.sh + preconditions + registry shape + secret scan + gate.yml frame | DOING | |
 | T003 | Repo text in English (UI stays Vietnamese) | TODO | |
 | T004 | Vendor prototype + port 32 --md-* tokens to @theme; self-host Be Vietnam Pro; inline-hex law | TODO | |
 | T005 | Clone 4 tabs + 4 sheets from the prototype with mock data | TODO | |
