@@ -1,0 +1,10 @@
+{
+  "fonts": 110000,
+  "css": 35000,
+  "js": 305000,
+  "total": 450000,
+  "unit": "raw bytes, summed per extension group over dist/",
+  "groups": "fonts woff2/woff/ttf/otf/eot, css css, js js/mjs/cjs; total is every file, so index.html and images count toward total only",
+  "gzip": "measured and printed every run, informational, never fails the gate",
+  "authority": "owner ruling 2027-01-01, recorded in PR #2 (L25)"
+}
