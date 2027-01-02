@@ -45,7 +45,7 @@ Three tests written red first, then the implementation, then both new laws mutat
 | --- | --- | --- | --- |
 | `store.test.ts` (span) | `AssertionError: expected { id: 'it-1', slotNumber: 1, …(9) } to be null` | `<=` → `<` in the window check | 1 failed / 29 passed (30) |
 | `store.test.ts` (ceiling) | `TypeError: roomForItem is not a function` × 2 | `count < MAX_ITEMS` → `count <= MAX_ITEMS` | 1 failed / 29 passed, `expected true to be false` |
-| `store.test.ts` (green after) | — | file restored from `/tmp/t0101/store.orig.ts` | 30 passed, md5 `fc9e4543…` identical to the pre-mutation file |
+| `store.test.ts` (green after) | — | file restored from a scratch copy held outside the tree | 30 passed, md5 `fc9e4543…` identical to the pre-mutation file |
 | `notes.test.ts` (write-after-corrupt) | **green seed** — it passed the moment it was written | not applicable | it locks a law that already held: nothing in the app deletes a key, so the archive survives |
 
 The green seed is recorded as a finding, not dropped: `writeNotes` already kept the archive because no write
