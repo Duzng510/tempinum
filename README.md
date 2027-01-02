@@ -4,7 +4,7 @@ Weekly recurring schedule + Pomodoro that runs offline on Android. Reminders fir
 
 Single user, local only. Data lives in the device's `localStorage`; the only way out is a JSON export. No login, no account, no cloud.
 
-**Status:** through T010 — the prototype's screens are cloned and the schedule, notes and pomodoro screens read the device store (`src/store.ts`, `src/notes.ts`, `src/pomodoro.ts`, `src/usePomodoro.ts`); `src/mock.ts` is deleted. `src/syncGuard.ts` is written and under test, but no screen calls it yet. From T011 the Android shell is committed (`android/`, `capacitor.config.ts`, the manifest permissions and the two notification id bands), and nothing arms an alert on a device until T013. Features land in roadmap order: `docs/TASKS.md`, spec in `docs/SPEC.md`.
+**Status:** through T011 — the prototype's screens are cloned and the schedule, notes and pomodoro screens read the device store (`src/store.ts`, `src/notes.ts`, `src/pomodoro.ts`, `src/usePomodoro.ts`); `src/mock.ts` is deleted. `src/syncGuard.ts` is written and under test, but no screen calls it yet. From T011 the Android shell is committed (`android/`, `capacitor.config.ts`, the manifest permissions and the two notification id bands). From T012 the alert sync is a diff (`src/alertDiff.ts`, under test): one changed row re-arms that row's bells and leaves every other armed bell exactly as it is. Nothing arms an alert on a device until T013. Features land in roadmap order: `docs/TASKS.md`, spec in `docs/SPEC.md`.
 
 ## Requirements
 
@@ -64,6 +64,16 @@ Limits declared once in `src/store.ts`: title 120, note 500, group 24.
 Reserved IDs: `999` = test button, `950` = pomodoro. Neither reserved ID may be produced by the slot formula.
 
 The formula cannot collide for `0 <= weekday <= 6` and `slotNumber >= 0` — validation happens in the input parser, the arithmetic is not patched. The schedule holds at most **50 rows** (owner, 2027-01-02); numbered from 0, that is `slotNumber` **0-49**, declared as `MAX_ITEMS` and `MAX_SLOT_NUMBER = MAX_ITEMS - 1` in `src/store.ts`. A row outside 0-49 is re-assigned like a missing one, never dropped. The formula covers `1000..1496`, which is the **start bell only**: the remind-before bell of the same row needs its own disjoint band, because the id names a *(slot, weekday)* pair and one shared id would make the two bells overwrite each other — the band is framed at T011 and written in `src/notifications.ts`. Alerts per day: **100** (`MAX_ALARMS_PER_DAY` in `src/store.ts`, 50 rows x at most two bells each) — a single constant, chosen to stay clear of Android's concurrent-alarm ceiling and re-tuned on a real device if it disagrees.
+
+### Alert sync (diff)
+
+`planAlerts(items)` expands a schedule into the bells it stands for, and `diffAlerts(desired, armed)` compares that with what the device already holds. The rules are part of the contract, not of a screen:
+
+- A row arms one start bell per day it repeats on, plus one remind bell when `remindBeforeMinutes > 0`. A row that is switched off, or has no day, arms nothing.
+- The remind bell keeps the **row's** id (`remindNotificationId(slotNumber, weekday)`) and carries the day it actually rings, which is the day before when the lead crosses midnight. A reminder of 0 is the start bell, never a second bell in the same minute.
+- A bell is re-armed only when a field it is armed from moved: `weekday`, `minuteOfDay`, `title` or `body`. Same fields -> the id is left armed and untouched, so editing one row never cancels the rest.
+- `999` and `950` are never cancelled or re-armed by a sync. A "resync everything" that reaches them would silence a running pomodoro.
+- `pendingAfter` is how many schedule bells the device holds after the diff lands. A fully booked week is 700 (`MAX_ALARMS_PER_DAY * 7`), which is the number Android's own concurrent-alarm limit has to be measured against.
 
 ### Migration v1 -> v2
 
