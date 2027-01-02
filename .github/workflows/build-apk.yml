@@ -1,0 +1,86 @@
+name: build-apk
+
+# Post-merge only: an APK is a product of `main`, never a check a pull request waits on. The required
+# status lives in `gate.yml`, which is why that workflow carries no path filter and this one may — a build
+# skipped by a filter costs nothing, a required check skipped by a filter deadlocks the branch.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  JAVA_VERSION: '21'
+  NODE_VERSION: '24'
+
+jobs:
+  debug-apk:
+    name: assembleDebug
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+          cache: gradle
+
+      - name: Read the platform this project compiles against
+        id: sdk
+        run: |
+          platform="$(awk -F'=' '/^ *compileSdkVersion/ { gsub(/[[:space:]]/, "", $2); print $2 }' android/variables.gradle)"
+          if [ -z "$platform" ]; then
+            echo "compileSdkVersion is missing from android/variables.gradle" >&2
+            exit 1
+          fi
+          echo "platform=android-$platform" >> "$GITHUB_OUTPUT"
+
+      - name: Install the Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          # The platform number is read from the project instead of restated here, so bumping the SDK is
+          # one edit in one file. No build-tools version is written: the Gradle plugin knows which one it
+          # asks for and fetches it once the licences are accepted, and a copy of that number here can
+          # only ever go stale.
+          packages: >-
+            platform-tools
+            ${{ steps.sdk.outputs.platform }}
+
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+
+      - name: Assemble the debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Publish the artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: tempinum-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Say what this file is
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'MARKDOWN'
+          ## This APK is a debug build, not a release
+
+          `assembleDebug` signs with Android's shared debug keystore, whose alias and password are public
+          knowledge. Anyone can produce an APK with this app id and the same signature, and it installs over
+          an existing debug build and keeps its data. A debug build is also `debuggable`, so `adb` can read
+          everything the app stores on the device.
+
+          The signature of this artifact is not an identity. The release build is signed with the owner's
+          keystore and is not produced here.
+          MARKDOWN

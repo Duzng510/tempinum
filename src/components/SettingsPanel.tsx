@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ExportFile, ThemePreference } from "../types.ts";
+import { ALERT_CHANNEL_ID, TEST_ALERT_DELAY_SECONDS } from "../notifications.ts";
 import { Icons } from "./icons.tsx";
 
 type Props = {
@@ -70,11 +71,11 @@ export function SettingsPanel({ themePref, exportPreview, dev, onTheme, onOpenTe
         <div className="m3-card rounded-2xl p-3.5 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-on-surface">Báo thức &amp; thông báo</span>
-            <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">tempinum-alerts</span>
+            <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">{ALERT_CHANNEL_ID}</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={onTestAlarm} className="py-2.5 px-2 rounded-xl bg-primary-container text-on-primary-container text-xs font-semibold active:scale-[0.98] transition">
-              Test sau 5 giây
+              Test sau {TEST_ALERT_DELAY_SECONDS} giây
             </button>
             <button type="button" onClick={onSyncAlarms} className="py-2.5 px-2 rounded-xl bg-surface-container text-on-surface text-xs font-semibold active:scale-[0.98] transition">
               Đồng bộ lại
@@ -113,7 +114,7 @@ export function SettingsPanel({ themePref, exportPreview, dev, onTheme, onOpenTe
             </div>
             <div className="flex items-center gap-2">
               <span className="w-4 h-4 rounded-full bg-success-container text-on-success-container flex items-center justify-center text-[10px] font-bold">✓</span>
-              <span>Quyền thông báo &amp; kênh <code className="font-semibold">tempinum-alerts</code></span>
+              <span>Quyền thông báo &amp; kênh <code className="font-semibold">{ALERT_CHANNEL_ID}</code></span>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-4 h-4 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center text-[10px] font-bold">!</span>

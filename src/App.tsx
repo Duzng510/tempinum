@@ -5,6 +5,7 @@ import { MAX_ITEMS, RESERVED_NOTIFICATION_IDS, buildExport, lowestFree, migrateV
 import { createNote, readNotes, reviseNote, sortNotes, togglePin, writeNotes } from "./notes.ts";
 import { readStats, statsForExport } from "./pomodoro.ts";
 import { SAMPLE_ITEMS, applyTemplate } from "./templates.ts";
+import { alertsOnDevice, armTestAlert, syncScheduleAlerts, TEST_ALERT_DELAY_SECONDS, type AlertSyncReport } from "./notifications.ts";
 import { usePomodoro } from "./usePomodoro.ts";
 import { DayTabs } from "./components/DayTabs.tsx";
 import { GroupChips } from "./components/GroupChips.tsx";
@@ -31,6 +32,11 @@ const NAV: [TabKey, string, ReactNode][] = [
 /* Notification ids and storage keys are diagnostics, not product copy, so they stay behind `?dev=1`.
    It is read here and handed down as a prop: a module a node test imports must not touch `window`. */
 const DEV_INFO = new URLSearchParams(window.location.search).get("dev") === "1";
+
+/** One device can fail to ring for two different reasons and the reader needs to know which: a preview in a
+    browser has nothing to arm, while a phone whose grant was revoked has everything to arm and won't. */
+const UNSUPPORTED_TOAST = "Đồng bộ báo thức chỉ chạy trong ứng dụng trên điện thoại.";
+const DENIED_TOAST = "Chưa được cấp quyền thông báo, nên lịch nhắc chưa được hẹn lại. Hãy cho phép trong Cài đặt ứng dụng.";
 
 /** One read per launch. A v1 schedule is carried forward first, because seeding answers to either key
     having existed — the eight sample rows load only on a device that never held a schedule (§6). */
@@ -111,6 +117,35 @@ export default function App() {
     animatable.startViewTransition(() => root.setAttribute("data-theme", themePref));
   }, [themePref, themeOrigin]);
 
+  /* The sync answers with what moved, so the sentence the reader gets is counted from the diff rather than
+     written ahead of it. A device that holds the schedule already is told exactly that, and a refusal is
+     named by its reason instead of looking like a successful sync. */
+  function tellSync(outcome: AlertSyncReport) {
+    if (outcome.status === "unsupported") return stack.push(UNSUPPORTED_TOAST, "warning");
+    if (outcome.status === "denied") return stack.push(DENIED_TOAST, "warning");
+    if (outcome.armed === 0 && outcome.cancelled === 0) return stack.push("Đã đồng bộ bằng diff: lịch nhắc đang khớp.");
+    stack.push(`Đồng bộ lại báo thức: hẹn lại ${outcome.armed} chuông, huỷ ${outcome.cancelled}, giữ nguyên ${outcome.kept}.`, "success");
+  }
+
+  async function syncAlarms() {
+    try {
+      tellSync(await syncScheduleAlerts(alertsOnDevice, items));
+    } catch {
+      stack.push("Không hẹn lại được báo thức trên thiết bị này.", "warning");
+    }
+  }
+
+  async function testAlarm() {
+    try {
+      const outcome = await armTestAlert(alertsOnDevice);
+      if (outcome.status === "unsupported") stack.push(UNSUPPORTED_TOAST, "warning");
+      else if (outcome.status === "denied") stack.push(DENIED_TOAST, "warning");
+      else stack.push(`Đã hẹn thông báo thử (ID ${RESERVED_NOTIFICATION_IDS.test}) sau ${TEST_ALERT_DELAY_SECONDS} giây.`, "success");
+    } catch {
+      stack.push("Không hẹn được thông báo thử trên thiết bị này.", "warning");
+    }
+  }
+
   function saveItem(draft: ItemDraft) {
     if (editingItemId) {
       commitItems(items.map((i) => (i.id === editingItemId ? { ...i, ...draft } : i)));
@@ -185,7 +220,9 @@ export default function App() {
               </div>
               <button
                 type="button"
-                onClick={() => stack.push("Đã đồng bộ bằng diff: lịch nhắc đang khớp.")}
+                onClick={() => {
+                  void syncAlarms();
+                }}
                 className="h-9 px-3 rounded-full m3-card flex items-center gap-1.5 text-[11.5px] font-semibold text-on-surface-variant active:scale-[0.96] transition"
                 title="Đồng bộ báo thức"
               >
@@ -310,8 +347,12 @@ export default function App() {
               setThemePref(pref);
             }}
             onOpenTemplates={() => setTemplateOpen(true)}
-            onTestAlarm={() => stack.push(`Đã hẹn thông báo thử (ID ${RESERVED_NOTIFICATION_IDS.test}) sau 5 giây.`)}
-            onSyncAlarms={() => stack.push("Đồng bộ lại báo thức bằng diff thành công.", "success")}
+            onTestAlarm={() => {
+              void testAlarm();
+            }}
+            onSyncAlarms={() => {
+              void syncAlarms();
+            }}
             onMockImport={() => stack.push("Chức năng nhập JSON chưa hoàn tất, dữ liệu trên máy không đổi.", "warning")}
             onCopyExport={() => stack.push("Đã sao chép JSON v4 vào khay nhớ tạm.", "success")}
           />

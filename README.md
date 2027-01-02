@@ -4,12 +4,12 @@ Weekly recurring schedule + Pomodoro that runs offline on Android. Reminders fir
 
 Single user, local only. Data lives in the device's `localStorage`; the only way out is a JSON export. No login, no account, no cloud.
 
-**Status:** through T011 — the prototype's screens are cloned and the schedule, notes and pomodoro screens read the device store (`src/store.ts`, `src/notes.ts`, `src/pomodoro.ts`, `src/usePomodoro.ts`); `src/mock.ts` is deleted. `src/syncGuard.ts` is written and under test, but no screen calls it yet. From T011 the Android shell is committed (`android/`, `capacitor.config.ts`, the manifest permissions and the two notification id bands). From T012 the alert sync is a diff (`src/alertDiff.ts`, under test): one changed row re-arms that row's bells and leaves every other armed bell exactly as it is. Nothing arms an alert on a device until T013. Features land in roadmap order: `docs/TASKS.md`, spec in `docs/SPEC.md`.
+**Status:** through T012, with T013 on its branch — the prototype's screens are cloned and the schedule, notes and pomodoro screens read the device store (`src/store.ts`, `src/notes.ts`, `src/pomodoro.ts`, `src/usePomodoro.ts`); `src/mock.ts` is deleted. `src/syncGuard.ts` is written and under test, but no screen calls it yet. From T011 the Android shell is committed (`android/`, `capacitor.config.ts`, the manifest permissions and the two notification id bands). From T012 the alert sync is a diff (`src/alertDiff.ts`, under test): one changed row re-arms that row's bells and leaves every other armed bell exactly as it is. From T013 `src/notifications.ts` writes that diff to the device, the settings buttons report what actually moved, and `.github/workflows/build-apk.yml` builds the debug APK. Whether any of it rings on a phone is still **not measured** — no device, no SDK here. Features land in roadmap order: `docs/TASKS.md`, spec in `docs/SPEC.md`.
 
 ## Requirements
 
 - Node.js 22.12+ (CI runs 24) and npm.
-- Android build (from T011): Android SDK + JDK 21 (`build-apk.yml` pins `JAVA_VERSION` in CI).
+- Android build (from T011): Android SDK + JDK 21 (`build-apk.yml` pins `JAVA_VERSION` in CI and writes what a debug APK is into the run summary of every build).
 
 ## Quickstart
 
@@ -63,7 +63,7 @@ Limits declared once in `src/store.ts`: title 120, note 500, group 24.
 
 Reserved IDs: `999` = test button, `950` = pomodoro. Neither reserved ID may be produced by the slot formula.
 
-The formula cannot collide for `0 <= weekday <= 6` and `slotNumber >= 0` — validation happens in the input parser, the arithmetic is not patched. The schedule holds at most **50 rows** (owner, 2027-01-02); numbered from 0, that is `slotNumber` **0-49**, declared as `MAX_ITEMS` and `MAX_SLOT_NUMBER = MAX_ITEMS - 1` in `src/store.ts`. A row outside 0-49 is re-assigned like a missing one, never dropped. The formula covers `1000..1496`, which is the **start bell only**: the remind-before bell of the same row needs its own disjoint band, because the id names a *(slot, weekday)* pair and one shared id would make the two bells overwrite each other — the band is framed at T011 and written in `src/notifications.ts`. Alerts per day: **100** (`MAX_ALARMS_PER_DAY` in `src/store.ts`, 50 rows x at most two bells each) — a single constant, chosen to stay clear of Android's concurrent-alarm ceiling and re-tuned on a real device if it disagrees.
+The formula cannot collide for `0 <= weekday <= 6` and `slotNumber >= 0` — validation happens in the input parser, the arithmetic is not patched. The schedule holds at most **50 rows** (owner, 2027-01-02); numbered from 0, that is `slotNumber` **0-49**, declared as `MAX_ITEMS` and `MAX_SLOT_NUMBER = MAX_ITEMS - 1` in `src/store.ts`. A row outside 0-49 is re-assigned like a missing one, never dropped. The formula covers `1000..1496`, which is the **start bell only**: the remind-before bell of the same row needs its own disjoint band, because the id names a *(slot, weekday)* pair and one shared id would make the two bells overwrite each other — the band is framed at T011, written in `src/notifications.ts` as `REMIND_ID_OFFSET` and armed from it since T013. Alerts per day: **100** (`MAX_ALARMS_PER_DAY` in `src/store.ts`, 50 rows x at most two bells each) — a single constant, chosen to stay clear of Android's concurrent-alarm ceiling and re-tuned on a real device if it disagrees.
 
 ### Alert sync (diff)
 
@@ -74,6 +74,16 @@ The formula cannot collide for `0 <= weekday <= 6` and `slotNumber >= 0` — val
 - A bell is re-armed only when a field it is armed from moved: `weekday`, `minuteOfDay`, `title` or `body`. Same fields -> the id is left armed and untouched, so editing one row never cancels the rest.
 - `999` and `950` are never cancelled or re-armed by a sync. A "resync everything" that reaches them would silence a running pomodoro.
 - `pendingAfter` is how many schedule bells the device holds after the diff lands. A fully booked week is 700 (`MAX_ALARMS_PER_DAY * 7`), which is the number Android's own concurrent-alarm limit has to be measured against.
+
+### Arming on the device
+
+`src/notifications.ts` is the only file that touches `@capacitor/local-notifications`; the sync law is written against a device port, so the whole path runs in a test without a phone.
+
+- The channel `tempinum-alerts` is created, and the notification permission asked, at the head of every write — neither is durable, and a bell on a channel that was never created is dropped without an error.
+- A schedule bell is armed as a weekly `on` match (`weekday` + `hour` + `minute`) with `allowWhileIdle`, not as a one-shot timestamp the app has to keep pushing forward: the plugin re-arms a match of its own, which is what lets a bell ring with the app closed.
+- A sync cancels the ids it is about to re-arm **before** arming them, and never calls the cancel-everything form: that one would silence the reserved pomodoro bell.
+- Every refusal is a sentence, not a silence: `unsupported` (a browser preview has nothing to ring), `denied` (the grant is missing), and a plugin failure each say why nothing was armed. A sync that moved nothing says the schedule already agrees.
+- The test bell is the reserved `999`, `TEST_ALERT_DELAY_SECONDS` after the press, once, on the same channel.
 
 ### Migration v1 -> v2
 
