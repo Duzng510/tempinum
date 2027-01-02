@@ -324,6 +324,13 @@ Two things stay open as the owner's visual call rather than as risk:
   `Thời gian biểu mẫu` on every tab. Cheap in markup, and it changes what the tree reports, so it is
   listed here instead of done here.
 
+## Owner verdict
+
+The owner locked the interface on 2027-01-02 and squash-merged PR #5 as `9519d68`. Manual AC — parity
+against `docs/ui/prototype.html` read through the 22 frames under `docs/ui/baseline/` — is a human call,
+so this line is the only place it can exist: no machine check covers it. The T014 debt list and the two
+open visual calls above stay open with the row.
+
 ## Out of scope
 
 - No persistence: nothing reads or writes `localStorage` yet (T006), and `tempinum:v1:theme` is
