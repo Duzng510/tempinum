@@ -6,7 +6,7 @@
 | T002 | tools/verify.sh + preconditions + registry shape + secret scan + gate.yml frame | DONE | PR #2 |
 | T003 | Repo text in English (UI stays Vietnamese) | DONE | PR #3 |
 | T004 | Vendor prototype + port 32 --md-* tokens to @theme; self-host Be Vietnam Pro; inline-hex law | DONE | PR #4 |
-| T005 | Clone 4 tabs + 4 sheets from the prototype with mock data | DOING | |
+| T005 | Clone 4 tabs + 4 sheets from the prototype with mock data | DOING | PR #5 |
 | T006 | src/store.ts — schema, keys, export format | TODO | |
 | T007 | src/notes.ts + src/pomodoro.ts + src/syncGuard.ts | TODO | |
 | T008 | src/time.ts -> templates.ts -> templateBuckets.ts | TODO | |
