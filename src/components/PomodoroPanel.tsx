@@ -1,11 +1,10 @@
-import { DEV_INFO } from "../mock.ts";
+import type { PomodoroPhase } from "../types.ts";
+import { FOCUS_PRESETS } from "../pomodoro.ts";
 import { Icons } from "./icons.tsx";
-
-export type PomoPhase = "focus" | "short" | "long";
 
 type Props = {
   presetMinutes: number;
-  phase: PomoPhase;
+  phase: PomodoroPhase;
   running: boolean;
   remainingSec: number;
   totalSec: number;
@@ -14,6 +13,7 @@ type Props = {
   minutes: number;
   bars: { label: string; minutes: number; today: boolean }[];
   alertId: number;
+  dev: boolean;
   onPreset: (minutes: number) => void;
   onToggle: () => void;
   onReset: () => void;
@@ -22,10 +22,10 @@ type Props = {
 
 const RING_C = 2 * Math.PI * 108;
 
-const PHASE: Record<PomoPhase, { label: string; badge: string; ring: string }> = {
-  focus: { label: "Tập trung", badge: "bg-primary-container text-on-primary-container", ring: "stroke-primary" },
-  short: { label: "Nghỉ ngắn 5p", badge: "bg-secondary-container text-on-secondary-container", ring: "stroke-secondary" },
-  long: { label: "Nghỉ dài 15p", badge: "bg-tertiary-container text-on-tertiary-container", ring: "stroke-tertiary" },
+const PHASE: Record<PomodoroPhase, { label: string; badge: string; arc: string }> = {
+  focus: { label: "Tập trung", badge: "bg-primary-container text-on-primary-container", arc: "stroke-primary" },
+  short: { label: "Nghỉ ngắn 5p", badge: "bg-secondary-container text-on-secondary-container", arc: "stroke-secondary" },
+  long: { label: "Nghỉ dài 15p", badge: "bg-tertiary-container text-on-tertiary-container", arc: "stroke-tertiary" },
 };
 
 export function PomodoroPanel(props: Props) {
@@ -41,7 +41,7 @@ export function PomodoroPanel(props: Props) {
           <h1 className="text-[21px] font-bold tracking-tight text-on-surface leading-tight">Pomodoro</h1>
           <p className="text-[12px] text-on-surface-variant">Theo giờ thiết bị · Wall-clock</p>
         </div>
-        {DEV_INFO && (
+        {props.dev && (
           <span className="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-[11px] font-semibold tabular-nums">
             Alert ID #{props.alertId}
           </span>
@@ -50,7 +50,7 @@ export function PomodoroPanel(props: Props) {
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain app-scroll px-4 pb-6 flex flex-col items-center gap-4">
         <div className="flex items-center gap-1.5 p-1 rounded-full bg-surface-container">
-          {[15, 25, 50].map((m) => (
+          {FOCUS_PRESETS.map((m) => (
             <button
               key={m}
               type="button"
@@ -72,7 +72,7 @@ export function PomodoroPanel(props: Props) {
               cy="125"
               r="108"
               fill="none"
-              className={`pomo-ring ${meta.ring}`}
+              className={`pomo-ring ${meta.arc}`}
               strokeWidth="13"
               strokeLinecap="round"
               strokeDasharray={RING_C}

@@ -1,11 +1,11 @@
 import { useState } from "react";
 import type { ExportFile, ThemePreference } from "../types.ts";
-import { DEV_INFO } from "../mock.ts";
 import { Icons } from "./icons.tsx";
 
 type Props = {
   themePref: ThemePreference;
   exportPreview: ExportFile;
+  dev: boolean;
   onTheme: (pref: ThemePreference, origin: { x: number; y: number }) => void;
   onOpenTemplates: () => void;
   onTestAlarm: () => void;
@@ -30,7 +30,7 @@ function revealOrigin(el: HTMLButtonElement, e: { detail: number; clientX: numbe
   return { x: e.clientX, y: e.clientY };
 }
 
-export function SettingsPanel({ themePref, exportPreview, onTheme, onOpenTemplates, onTestAlarm, onSyncAlarms, onMockImport, onCopyExport }: Props) {
+export function SettingsPanel({ themePref, exportPreview, dev, onTheme, onOpenTemplates, onTestAlarm, onSyncAlarms, onMockImport, onCopyExport }: Props) {
   const [sheetOpen, setSheetOpen] = useState(false);
 
   return (
@@ -59,7 +59,7 @@ export function SettingsPanel({ themePref, exportPreview, onTheme, onOpenTemplat
           </div>
           <p className="text-[11px] text-on-surface-variant">
             Chỉ lưu trên máy, không đồng bộ cloud.
-            {DEV_INFO && (
+            {dev && (
               <>
                 {" "}Khoá <code className="font-semibold">tempinum:v1:theme</code>.
               </>

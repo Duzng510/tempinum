@@ -1,19 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import type { ExportFile, Item, Note, TemplateBloc, ThemePreference } from "./types.ts";
-import {
-  DAY_LABELS,
-  DEV_INFO,
-  MOCK_CORRUPT_KEY,
-  MOCK_DATA_MODE,
-  MOCK_ITEMS,
-  MOCK_NOTES,
-  MOCK_POMODORO,
-  clockStamp,
-  headerDateLine,
-  localDateKey,
-  mockPomodoroDays,
-  toMin,
-} from "./mock.ts";
+import type { ExportFile, Item, Note, TemplateKey, ThemePreference } from "./types.ts";
+import { DAY_LABELS, clockStamp, headerDateLine, minuteOfDay, runningItem, toMin } from "./time.ts";
+import { MAX_ITEMS, RESERVED_NOTIFICATION_IDS, buildExport, lowestFree, migrateV1Items, newId, seedIfFresh, writeItems, type ItemsRead } from "./store.ts";
+import { createNote, readNotes, reviseNote, sortNotes, togglePin, writeNotes } from "./notes.ts";
+import { readStats, statsForExport } from "./pomodoro.ts";
+import { SAMPLE_ITEMS, applyTemplate } from "./templates.ts";
+import { usePomodoro } from "./usePomodoro.ts";
 import { DayTabs } from "./components/DayTabs.tsx";
 import { GroupChips } from "./components/GroupChips.tsx";
 import { Icons, statusBattery, statusWifi } from "./components/icons.tsx";
@@ -21,7 +13,7 @@ import { ItemRow } from "./components/ItemRow.tsx";
 import { ItemSheet, type ItemDraft } from "./components/ItemSheet.tsx";
 import { NotesPanel, type NoteDraft } from "./components/NotesPanel.tsx";
 import { NowCard } from "./components/NowCard.tsx";
-import { PomodoroPanel, type PomoPhase } from "./components/PomodoroPanel.tsx";
+import { PomodoroPanel } from "./components/PomodoroPanel.tsx";
 import { SettingsPanel } from "./components/SettingsPanel.tsx";
 import { TemplateSheet } from "./components/TemplateSheet.tsx";
 import { ToastStack } from "./components/ToastStack.tsx";
@@ -36,6 +28,16 @@ const NAV: [TabKey, string, ReactNode][] = [
   ["settings", "Cài đặt", Icons.settings],
 ];
 
+/* Notification ids and storage keys are diagnostics, not product copy, so they stay behind `?dev=1`.
+   It is read here and handed down as a prop: a module a node test imports must not touch `window`. */
+const DEV_INFO = new URLSearchParams(window.location.search).get("dev") === "1";
+
+/** One read per launch. A v1 schedule is carried forward first, because seeding answers to either key
+    having existed — the eight sample rows load only on a device that never held a schedule (§6). */
+function loadItems(): ItemsRead {
+  return migrateV1Items(localStorage) ?? seedIfFresh(localStorage, SAMPLE_ITEMS);
+}
+
 export default function App() {
   const today = new Date();
   const [tab, setTab] = useState<TabKey>("schedule");
@@ -43,40 +45,38 @@ export default function App() {
   const [themeOrigin, setThemeOrigin] = useState({ x: 0, y: 0 });
   const [day, setDay] = useState(today.getDay());
   const [group, setGroup] = useState<string | null>(null);
-  const [items, setItems] = useState<Item[]>(() => MOCK_ITEMS.map((i) => ({ ...i })));
-  const [notes, setNotes] = useState<Note[]>(() => MOCK_NOTES.map((n) => ({ ...n })));
+  const [firstRead] = useState(loadItems);
+  const [items, setItems] = useState<Item[]>(firstRead.items);
+  const [corruptKey, setCorruptKey] = useState<string | null>(firstRead.archiveKey ?? null);
+  const [firstNotes] = useState(() => readNotes(localStorage));
+  const [notes, setNotes] = useState<Note[]>(firstNotes.notes);
   const stack = useToasts();
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [itemSheetOpen, setItemSheetOpen] = useState(false);
   const [templateOpen, setTemplateOpen] = useState(false);
-  const [templateKey, setTemplateKey] = useState<"student" | "worker">("student");
-  const [pomo, setPomo] = useState({
-    presetMinutes: MOCK_POMODORO.presetMinutes,
-    phase: MOCK_POMODORO.phase as PomoPhase,
-    running: false,
-    remainingSec: MOCK_POMODORO.presetMinutes * 60,
-    totalSec: MOCK_POMODORO.presetMinutes * 60,
-    endsAt: 0,
-    cycle: MOCK_POMODORO.cycle,
-    sessions: MOCK_POMODORO.sessions,
-    minutes: MOCK_POMODORO.minutes,
-  });
+  const [templateKey, setTemplateKey] = useState<TemplateKey>("student");
+  const pomo = usePomodoro(localStorage);
 
-  const nextSlot = () => {
-    const used = new Set(items.map((i) => i.slotNumber));
-    let slot = 1;
-    while (used.has(slot)) slot++;
-    return slot;
-  };
+  const nextSlot = () => lowestFree(new Set(items.map((i) => i.slotNumber)));
 
+  /* The screen and the key change together, and only because the owner asked for it. That is what lets a
+     stored copy that could not be read keep its original bytes until the first deliberate edit repairs it. */
+  function commitItems(next: Item[]) {
+    setItems(next);
+    setCorruptKey(null);
+    writeItems(localStorage, next);
+  }
 
-  const visibleItems = useMemo(() => {
-    if (MOCK_DATA_MODE === "empty") return [];
-    const all = MOCK_DATA_MODE === "corrupt" ? items.slice(0, 3) : items;
-    return all
-      .filter((it) => it.daysOfWeek.includes(day))
-      .sort((a, b) => toMin(a.startTime) - toMin(b.startTime));
-  }, [items, day]);
+  function commitNotes(next: Note[]) {
+    const ordered = sortNotes(next);
+    setNotes(ordered);
+    writeNotes(localStorage, ordered);
+  }
+
+  const visibleItems = useMemo(
+    () => items.filter((it) => it.daysOfWeek.includes(day)).sort((a, b) => toMin(a.startTime) - toMin(b.startTime)),
+    [items, day],
+  );
 
   const shownItems = group ? visibleItems.filter((it) => it.group === group) : visibleItems;
   const groupCounts = useMemo(() => {
@@ -87,27 +87,15 @@ export default function App() {
   }, [visibleItems, group]);
 
   const editingItem = editingItemId ? items.find((i) => i.id === editingItemId) ?? null : null;
-  const nowItem = visibleItems.find((i) => i.enabled) ?? visibleItems[0];
+  /* The card answers "what is happening now", so it is read against the machine clock and not the tab: a
+     row belonging to another weekday cannot be running today, which is what leaves it off every tab but
+     today's. The same instant goes to the bar, so the headline and the fraction cannot disagree. */
+  const nowItem = runningItem(visibleItems, today);
 
-  const pomoBars = useMemo(() => {
-    const days = mockPomodoroDays();
-    const keys = Object.keys(days).sort();
-    return keys.map((k, i) => {
-      const d = new Date(`${k}T00:00:00`);
-      return { label: DAY_LABELS[d.getDay()], minutes: days[k].minutes, today: i === keys.length - 1 };
-    });
-  }, []);
-
-  const exportPreview: ExportFile = useMemo(() => {
-    const key = localDateKey(new Date());
-    return {
-      app: "tempinum",
-      version: 4,
-      items: items.slice(0, 2),
-      notes: notes.slice(0, 1),
-      pomodoro: { days: { [key]: { sessions: pomo.sessions, minutes: pomo.minutes } } },
-    };
-  }, [items, notes, pomo.sessions, pomo.minutes]);
+  const exportPreview: ExportFile = useMemo(
+    () => buildExport({ items, notes, pomodoro: statsForExport(readStats(localStorage).stored) }),
+    [items, notes, pomo.view.sessions, pomo.view.minutes],
+  );
 
   useEffect(() => {
     const root = document.documentElement;
@@ -121,84 +109,44 @@ export default function App() {
     animatable.startViewTransition(() => root.setAttribute("data-theme", themePref));
   }, [themePref, themeOrigin]);
 
-  useEffect(() => {
-    if (!pomo.running) return;
-    const id = setInterval(() => {
-      setPomo((p) => {
-        if (!p.running) return p;
-        const left = Math.ceil((p.endsAt - Date.now()) / 1000);
-        if (left > 0) return left === p.remainingSec ? p : { ...p, remainingSec: left };
-        return { ...advance(p), running: false, endsAt: 0 };
-      });
-    }, 250);
-    return () => clearInterval(id);
-  }, [pomo.running]);
-
-  function advance(p: typeof pomo): typeof pomo {
-    if (p.phase === "focus") {
-      const cycle = (p.cycle % 4) + 1;
-      const phase: PomoPhase = cycle === 4 ? "long" : "short";
-      const minutes = phase === "long" ? 15 : 5;
-      return {
-        ...p,
-        cycle,
-        phase,
-        sessions: p.sessions + 1,
-        minutes: p.minutes + p.presetMinutes,
-        remainingSec: minutes * 60,
-        totalSec: minutes * 60,
-      };
-    }
-    return { ...p, phase: "focus", remainingSec: p.presetMinutes * 60, totalSec: p.presetMinutes * 60 };
-  }
-
   function saveItem(draft: ItemDraft) {
     if (editingItemId) {
-      setItems((list) => list.map((i) => (i.id === editingItemId ? { ...i, ...draft } : i)));
+      commitItems(items.map((i) => (i.id === editingItemId ? { ...i, ...draft } : i)));
       stack.push("Đã cập nhật mục lịch.", "success");
     } else {
       const slot = nextSlot();
-      setItems((list) => [...list, { id: `it-${Date.now()}`, slotNumber: slot, ...draft }]);
+      commitItems([...items, { id: newId(), slotNumber: slot, ...draft }]);
       stack.push(`Đã thêm mục mới (slot #${slot}).`, "success");
     }
     setItemSheetOpen(false);
   }
 
-  function applyTemplate(blocks: TemplateBloc[]) {
-    const used = new Set(items.map((i) => i.slotNumber));
-    let alerts = 0;
-    const added: Item[] = [];
-    for (const b of blocks) {
-      let slot = 1;
-      while (used.has(slot)) slot++;
-      used.add(slot);
-      if (b.enabled) alerts++;
-      added.push({
-        id: `tpl-${slot}-${Date.now()}`,
-        slotNumber: slot,
-        title: b.title,
-        daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
-        startTime: b.startTime,
-        endTime: b.endTime,
-        remindBeforeMinutes: 0,
-        note: "Nối thêm từ mẫu.",
-        enabled: b.enabled,
-        colorId: b.colorId,
-        group: b.group,
-      });
-    }
-    setItems((list) => [...list, ...added]);
+  /* Three outcomes, one sentence each (§6): it fits, it was already there, or the whole group is refused
+     with both numbers named. A refusal never reaches the storage. */
+  function applyTemplateFromSheet(key: TemplateKey) {
+    const outcome = applyTemplate(items, key);
     setTemplateOpen(false);
-    stack.push(`Đã nối thêm ${blocks.length} bloc (${alerts} báo thức), giữ nguyên slot cũ.`, "success");
+    if (outcome.status === "applied") {
+      commitItems(outcome.items);
+      stack.push(`Đã thêm ${outcome.added} mục, bỏ qua ${outcome.skipped} mục đã có.`, "success");
+    } else if (outcome.status === "already-present") {
+      stack.push("Mẫu lịch này đã có đầy đủ trong lịch, không thêm mục nào.", "info");
+    } else {
+      stack.push(`Chỉ còn ${outcome.free}/${MAX_ITEMS} chỗ trống, không đủ áp mẫu ${outcome.needed} mục.`, "warning");
+    }
   }
 
   function saveNote(draft: NoteDraft, id: string | null) {
-    const now = Date.now();
     if (id) {
-      setNotes((list) => list.map((n) => (n.id === id ? { ...n, ...draft, updatedAt: now } : n)));
+      const target = notes.find((n) => n.id === id);
+      if (!target) return;
+      const edited = reviseNote(target, draft.text);
+      commitNotes(notes.map((n) => (n.id === id ? (n.pinned === draft.pinned ? edited : togglePin(edited)) : n)));
       stack.push("Đã cập nhật ghi chú.", "success");
     } else {
-      setNotes((list) => [{ id: `n-${now}`, text: draft.text, createdAt: now, updatedAt: now, pinned: draft.pinned }, ...list]);
+      const created = createNote(draft.text);
+      if (!created) return;
+      commitNotes([draft.pinned ? togglePin(created) : created, ...notes]);
       stack.push("Đã thêm ghi chú.", "success");
     }
   }
@@ -238,7 +186,7 @@ export default function App() {
             </header>
 
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain app-scroll px-4 pb-24 space-y-3">
-              {MOCK_DATA_MODE === "corrupt" && (
+              {corruptKey && (
                 <div className="rounded-2xl p-3 bg-warning-container text-on-warning-container border border-warning/25">
                   <div className="flex items-start gap-2.5">
                     <span className="mt-0.5 shrink-0 text-warning">{Icons.alert}</span>
@@ -248,7 +196,7 @@ export default function App() {
                         Đang hiển thị các mục còn đọc được. Dữ liệu gốc vẫn được giữ trên máy và tự
                         động lưu nối lại khi bạn thực hiện thao tác chỉnh sửa.
                         {DEV_INFO && (
-                          <code className="block break-all mt-1">khoá: {MOCK_CORRUPT_KEY}</code>
+                          <code className="block break-all mt-1">khoá: {corruptKey}</code>
                         )}
                       </p>
                     </div>
@@ -256,7 +204,7 @@ export default function App() {
                 </div>
               )}
 
-              {nowItem && <NowCard item={nowItem} />}
+              {nowItem && <NowCard item={nowItem} nowMin={minuteOfDay(today)} />}
 
               <div className="-mx-4 px-4">
                 <DayTabs
@@ -296,7 +244,7 @@ export default function App() {
                       onToggle={(id) => {
                         const target = items.find((x) => x.id === id);
                         if (!target) return;
-                        setItems((list) => list.map((x) => (x.id === id ? { ...x, enabled: !x.enabled } : x)));
+                        commitItems(items.map((x) => (x.id === id ? { ...x, enabled: !x.enabled } : x)));
                         stack.push(`Đã ${target.enabled ? "tắt" : "bật"} báo thức: ${target.title}`, target.enabled ? "info" : "success");
                       }}
                       onOpen={openItemSheet}
@@ -321,9 +269,9 @@ export default function App() {
           <NotesPanel
             notes={notes}
             onSave={saveNote}
-            onTogglePin={(id) => setNotes((list) => list.map((n) => (n.id === id ? { ...n, pinned: !n.pinned } : n)))}
+            onTogglePin={(id) => commitNotes(notes.map((n) => (n.id === id ? togglePin(n) : n)))}
             onDelete={(id) => {
-              setNotes((list) => list.filter((n) => n.id !== id));
+              commitNotes(notes.filter((n) => n.id !== id));
               stack.push("Đã xoá ghi chú.");
             }}
           />
@@ -331,26 +279,13 @@ export default function App() {
 
         {tab === "pomodoro" && (
           <PomodoroPanel
-            presetMinutes={pomo.presetMinutes}
-            phase={pomo.phase}
-            running={pomo.running}
-            remainingSec={pomo.remainingSec}
-            totalSec={pomo.totalSec}
-            cycle={pomo.cycle}
-            sessions={pomo.sessions}
-            minutes={pomo.minutes}
-            bars={pomoBars}
-            alertId={MOCK_POMODORO.alertId}
-            onPreset={(m) => setPomo((p) => ({ ...p, presetMinutes: m, phase: "focus", running: false, remainingSec: m * 60, totalSec: m * 60, endsAt: 0 }))}
-            onToggle={() =>
-              setPomo((p) =>
-                p.running
-                  ? { ...p, running: false, endsAt: 0 }
-                  : { ...p, running: true, endsAt: Date.now() + p.remainingSec * 1000 },
-              )
-            }
-            onReset={() => setPomo((p) => ({ ...p, running: false, phase: "focus", remainingSec: p.presetMinutes * 60, totalSec: p.presetMinutes * 60, endsAt: 0 }))}
-            onSkip={() => setPomo((p) => ({ ...advance(p), running: false, endsAt: 0 }))}
+            {...pomo.view}
+            alertId={RESERVED_NOTIFICATION_IDS.pomodoro}
+            dev={DEV_INFO}
+            onPreset={pomo.setPreset}
+            onToggle={pomo.toggle}
+            onReset={pomo.reset}
+            onSkip={pomo.skip}
           />
         )}
 
@@ -358,12 +293,13 @@ export default function App() {
           <SettingsPanel
             themePref={themePref}
             exportPreview={exportPreview}
+            dev={DEV_INFO}
             onTheme={(pref, origin) => {
               setThemeOrigin(origin);
               setThemePref(pref);
             }}
             onOpenTemplates={() => setTemplateOpen(true)}
-            onTestAlarm={() => stack.push(`Đã hẹn thông báo thử (ID 999) sau 5 giây.`)}
+            onTestAlarm={() => stack.push(`Đã hẹn thông báo thử (ID ${RESERVED_NOTIFICATION_IDS.test}) sau 5 giây.`)}
             onSyncAlarms={() => stack.push("Đồng bộ lại báo thức bằng diff thành công.", "success")}
             onMockImport={() => stack.push("Nhập JSON: khôi phục lịch & ghi chú, giữ nguyên thống kê Pomodoro trên máy.", "warning")}
             onCopyExport={() => stack.push("Đã sao chép JSON v4 vào khay nhớ tạm.", "success")}
@@ -395,31 +331,28 @@ export default function App() {
         <div className="w-28 h-1 rounded-full bg-on-surface/20" />
       </div>
 
-      <span className="mock-flag">MÔ PHỎNG</span>
-
       <ItemSheet
         open={itemSheetOpen}
         item={editingItem}
         slotNumber={editingItem?.slotNumber ?? nextSlot()}
         defaultDay={day}
+        dev={DEV_INFO}
         onClose={() => setItemSheetOpen(false)}
         onSave={saveItem}
         onDelete={() => {
-          setItems((list) => list.filter((i) => i.id !== editingItemId));
+          commitItems(items.filter((i) => i.id !== editingItemId));
           setItemSheetOpen(false);
           stack.push("Đã xoá mục lịch.");
         }}
       />
 
-      <TemplateSheet open={templateOpen} templateKey={templateKey} onKey={setTemplateKey} onClose={() => setTemplateOpen(false)} onApply={applyTemplate} />
+      <TemplateSheet open={templateOpen} templateKey={templateKey} onKey={setTemplateKey} onClose={() => setTemplateOpen(false)} onApply={applyTemplateFromSheet} />
     </div>
   );
 }
 
 function visibleCount(items: Item[], dayIndex: number) {
-  if (MOCK_DATA_MODE === "empty") return 0;
-  const all = MOCK_DATA_MODE === "corrupt" ? items.slice(0, 3) : items;
-  return all.filter((x) => x.daysOfWeek.includes(dayIndex)).length;
+  return items.filter((x) => x.daysOfWeek.includes(dayIndex)).length;
 }
 
 /* The reduced-motion guard is a media query in script, not a @media block in the stylesheet: the

@@ -1,4 +1,4 @@
-import { lowestFree, newId } from "./store.ts";
+import { lowestFree, MAX_ITEMS, newId } from "./store.ts";
 import type { Item, TemplateBloc, TemplateKey } from "./types.ts";
 
 /** The two built-in timetables (`docs/SPEC.md` §6). The times come from the pinned prototype at
@@ -35,26 +35,70 @@ export const TEMPLATES: Record<TemplateKey, TemplateBloc[]> = {
   ],
 };
 
-/** A template bloc repeats on every day of the week, which is the whole point of a timetable. */
+/** A template bloc repeats on every day of the week, which is the whole point of a time plan. */
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 
 /**
- * Apply a timetable the way §6 defines it: **append**. The rows already on the device keep their
- * `slotNumber`, and therefore keep the alert IDs armed for them, because a renumbered row would have
- * its old alert firing under a name the schedule no longer knows. Only the incoming rows look for a
- * free number, and they take the lowest one available.
+ * The eight rows a device that has never held a schedule is opened with, handed to `seedIfFresh` in
+ * `src/store.ts`. They are the rows the reference screen was drawn with, so a first launch shows the
+ * same picture `docs/ui/baseline/` holds, and they are ordinary rows a user can edit or clear.
  *
- * The reminder lead stays at zero — the same opening value `src/components/ItemSheet.tsx` uses — because
- * a timetable cannot know how early its owner wants to be told.
+ * This is not a third template: nothing here is ever appended, and a schedule the owner cleared on
+ * purpose never gets them back — `seedIfFresh` answers to the key having existed, not to the list
+ * being empty.
  */
-export function applyTemplate(existing: Item[], key: TemplateKey): Item[] {
-  const taken = new Set(existing.map((item) => item.slotNumber));
-  const appended: Item[] = [];
+export const SAMPLE_ITEMS: Item[] = [
+  { id: "it-1", slotNumber: 1, title: "Chạy bộ buổi sáng", daysOfWeek: [1, 2, 3, 4, 5], startTime: "06:00", endTime: "06:45", remindBeforeMinutes: 5, note: "Khởi động kỹ trước khi chạy.", enabled: true, colorId: 2, group: "Sức khỏe" },
+  { id: "it-2", slotNumber: 2, title: "Cấu trúc dữ liệu & Giải thuật", daysOfWeek: [1, 2, 3, 4, 5], startTime: "07:30", endTime: "09:00", remindBeforeMinutes: 10, note: "Ôn cây nhị phân và đồ thị.", enabled: true, colorId: 0, group: "Học tập" },
+  { id: "it-3", slotNumber: 3, title: "Học tiếng Anh TOEIC", daysOfWeek: [0, 1, 2, 3, 4, 5, 6], startTime: "09:30", endTime: "11:00", remindBeforeMinutes: 0, note: "Nghe Part 3 & 4.", enabled: true, colorId: 3, group: "Học tập" },
+  { id: "it-4", slotNumber: 4, title: "Code dự án backend", daysOfWeek: [1, 2, 4, 5], startTime: "14:00", endTime: "16:30", remindBeforeMinutes: 10, note: "Hoàn thiện API và kiểm thử RLS.", enabled: true, colorId: 5, group: "Dự án" },
+  { id: "it-5", slotNumber: 5, title: "Tập gym (Push)", daysOfWeek: [2, 4, 6], startTime: "17:30", endTime: "18:45", remindBeforeMinutes: 15, note: "Ngực, vai, tay sau.", enabled: true, colorId: 4, group: "Sức khỏe" },
+  { id: "it-6", slotNumber: 6, title: "Đọc tài liệu SQL", daysOfWeek: [1, 2, 3, 4, 5], startTime: "19:30", endTime: "20:30", remindBeforeMinutes: 0, note: "Trigger & RLS policies.", enabled: true, colorId: 1, group: "Dự án" },
+  { id: "it-7", slotNumber: 7, title: "Chạy bộ cuối tuần", daysOfWeek: [5, 6, 0], startTime: "07:00", endTime: "08:00", remindBeforeMinutes: 10, note: "Đang tạm tắt để nghỉ phục hồi.", enabled: false, colorId: 2, group: "Sức khỏe" },
+  { id: "it-8", slotNumber: 8, title: "Ôn bài & nghỉ ngơi", daysOfWeek: [0, 1, 2, 3, 4, 5, 6], startTime: "21:30", endTime: "22:15", remindBeforeMinutes: 0, note: "Chuẩn bị lịch cho ngày mai.", enabled: true, colorId: 6, group: "Cá nhân" },
+];
 
-  for (const bloc of TEMPLATES[key]) {
+/** What pressing *Áp dụng* does. Only the first carries a schedule, so a refusal has no list that could
+    be half-applied. `skipped` counts the blocs already on the device; `free` is the room left under the
+    row ceiling the store owns. */
+export type TemplateOutcome =
+  | { status: "applied"; items: Item[]; added: number; skipped: number }
+  | { status: "already-present"; skipped: number }
+  | { status: "no-room"; free: number; needed: number };
+
+/** A bloc and a row name the same appointment when all four fields agree. `daysOfWeek` is a set: the
+    edit sheet builds one in Monday-first order and a template row is stored Sunday-first, so the order
+    a list happens to be written in cannot be allowed to make the same seven days look like two plans. */
+function sameAppointment(item: Item, bloc: TemplateBloc): boolean {
+  if (item.title !== bloc.title || item.startTime !== bloc.startTime || item.endTime !== bloc.endTime) return false;
+  return item.daysOfWeek.length === EVERY_DAY.length && EVERY_DAY.every((day) => item.daysOfWeek.includes(day));
+}
+
+/**
+ * Applying a time plan answers with one of three things (§6): the schedule with the new rows appended,
+ * the fact that the plan is already there in full, or the refusal naming the free places and how many
+ * rows it still needs. A refused group is never half-written, so the caller cannot get a list at all.
+ *
+ * Rows already on the device are never renumbered: a row keeps its `slotNumber`, and therefore keeps the
+ * alert IDs armed for it, because a renumbered row would have its old alert firing under a name the
+ * schedule no longer knows. Only the incoming rows look for a free number, and they take the lowest one
+ * available. The reminder lead stays at zero — the same opening value `src/components/ItemSheet.tsx`
+ * uses — because a plan cannot know how early its owner wants to be told.
+ */
+export function applyTemplate(existing: Item[], key: TemplateKey): TemplateOutcome {
+  const blocs = TEMPLATES[key];
+  const fresh = blocs.filter((bloc) => !existing.some((item) => sameAppointment(item, bloc)));
+  const skipped = blocs.length - fresh.length;
+  if (fresh.length === 0) return { status: "already-present", skipped };
+
+  const free = Math.max(0, MAX_ITEMS - existing.length);
+  if (fresh.length > free) return { status: "no-room", free, needed: fresh.length };
+
+  const taken = new Set(existing.map((item) => item.slotNumber));
+  const appended = fresh.map((bloc) => {
     const slotNumber = lowestFree(taken);
     taken.add(slotNumber);
-    appended.push({
+    return {
       id: newId(),
       slotNumber,
       title: bloc.title,
@@ -66,8 +110,8 @@ export function applyTemplate(existing: Item[], key: TemplateKey): Item[] {
       enabled: bloc.enabled,
       colorId: bloc.colorId,
       group: bloc.group,
-    });
-  }
+    };
+  });
 
-  return [...existing, ...appended];
+  return { status: "applied", items: [...existing, ...appended], added: fresh.length, skipped };
 }

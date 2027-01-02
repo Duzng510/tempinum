@@ -4,13 +4,11 @@
 @import "tailwindcss" source(none);
 @source "../index.html";
 @source "./**/*.{ts,tsx}";
-/* Two exclusions, because v4 reads prose and property assignments and not only class attributes: a stray
-   utility word in a comment or in mock copy emits a real rule into the bundle. Measured on this artifact —
-   one word in a test comment costs 42 B, and two words that had already leaked cost 51 B against a 35,000 B
-   cap. Test files carry no class, and src/mock.ts carries product copy that a baseline screenshot pins, so
-   neither is a place a utility name may be earned from. */
+/* One exclusion, because v4 reads prose and property assignments and not only the class attribute: a stray
+   utility word in a comment emits a real rule into the bundle. Measured on this artifact — one word in a
+   test comment costs 42 B, and two words that had already leaked cost 51 B against a 35,000 B cap.
+   A test file carries no UI, so there is no utility name for it to earn. */
 @source not "./**/*.test.ts";
-@source not "./mock.ts";
 
 /* Be Vietnam Pro is self-hosted from public/fonts/ under the SIL Open Font License 1.1
    (public/fonts/OFL.txt). latin + vietnamese subsets, weights 400/600/700 — no CDN call
@@ -388,24 +386,6 @@ body {
 
 .pomo-ring {
   transition: stroke-dashoffset 450ms var(--m3-ease), stroke 250ms var(--m3-ease);
-}
-
-/* Every screen here is still fed by the mock adapter, and the label has to survive the sheets
-   sliding over the content, so it sits above the sheet z-order instead of inside a header. */
-.mock-flag {
-  position: fixed;
-  top: 7px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 60;
-  pointer-events: none;
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  background: var(--md-warning-container);
-  color: var(--md-on-warning-container);
 }
 
 /* The 8 group colours, hex-for-hex from the prototype's SLOT_COLORS. A class per slot so a

@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Item } from "../types.ts";
-import { DAY_LABELS, DEV_INFO, MOCK_LIMITS, MONDAY_FIRST, SLOT_NAMES, remindText, slotDotClass } from "../mock.ts";
+import { LIMITS, notificationId } from "../store.ts";
+import { DAY_LABELS, MONDAY_FIRST, remindText } from "../time.ts";
+import { SLOT_NAMES, slotDotClass } from "../theme.ts";
 import { Icons } from "./icons.tsx";
 
 export type ItemDraft = Omit<Item, "id" | "slotNumber">;
@@ -10,6 +12,7 @@ type Props = {
   item: Item | null;
   slotNumber: number;
   defaultDay: number;
+  dev: boolean;
   onClose: () => void;
   onSave: (draft: ItemDraft) => void;
   onDelete: () => void;
@@ -32,7 +35,7 @@ function initial(item: Item | null, defaultDay: number) {
   };
 }
 
-export function ItemSheet({ open, item, slotNumber, defaultDay, onClose, onSave, onDelete }: Props) {
+export function ItemSheet({ open, item, slotNumber, defaultDay, dev, onClose, onSave, onDelete }: Props) {
   const [form, setForm] = useState(() => initial(item, defaultDay));
   const [titleErr, setTitleErr] = useState("");
   const [dayErr, setDayErr] = useState("");
@@ -48,7 +51,7 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, onClose, onSave,
     setForm((f) => ({ ...f, [key]: value }));
 
   const firstDay = form.days.size ? Math.min(...form.days) : 0;
-  const notifId = 1000 + slotNumber * 10 + firstDay;
+  const notifId = notificationId(slotNumber, firstDay);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -57,8 +60,8 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, onClose, onSave,
       setTitleErr("Vui lòng nhập tiêu đề.");
       return;
     }
-    if (title.length > MOCK_LIMITS.title) {
-      setTitleErr(`Tiêu đề tối đa ${MOCK_LIMITS.title} ký tự.`);
+    if (title.length > LIMITS.title) {
+      setTitleErr(`Tiêu đề tối đa ${LIMITS.title} ký tự.`);
       return;
     }
     if (form.days.size === 0) {
@@ -73,10 +76,10 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, onClose, onSave,
       startTime: form.start || "08:00",
       endTime: form.end || "09:00",
       remindBeforeMinutes: Math.max(0, Math.min(1439, Number(form.remind) || 0)),
-      note: form.note.trim().slice(0, MOCK_LIMITS.note),
+      note: form.note.trim().slice(0, LIMITS.note),
       enabled: form.enabled,
       colorId: form.colorId,
-      group: form.group.trim().slice(0, MOCK_LIMITS.group),
+      group: form.group.trim().slice(0, LIMITS.group),
     });
   }
 
@@ -97,7 +100,7 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, onClose, onSave,
           <div>
             <div className="flex justify-between text-xs mb-1">
               <label htmlFor="f-title" className="font-semibold text-on-surface">Tiêu đề</label>
-              <span className="tabular-nums text-on-surface-variant">{form.title.length}/{MOCK_LIMITS.title}</span>
+              <span className="tabular-nums text-on-surface-variant">{form.title.length}/{LIMITS.title}</span>
             </div>
             <input
               id="f-title"
@@ -165,7 +168,7 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, onClose, onSave,
             <div>
               <div className="flex justify-between text-xs mb-1">
                 <label htmlFor="f-group" className="font-semibold text-on-surface">Nhóm</label>
-                <span className="tabular-nums text-on-surface-variant">{form.group.length}/{MOCK_LIMITS.group}</span>
+                <span className="tabular-nums text-on-surface-variant">{form.group.length}/{LIMITS.group}</span>
               </div>
               <input id="f-group" type="text" className={FIELD} placeholder="Để trống = chưa phân loại" value={form.group} onChange={(e) => set("group", e.target.value)} />
             </div>
@@ -193,12 +196,12 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, onClose, onSave,
           <div>
             <div className="flex justify-between text-xs mb-1">
               <label htmlFor="f-note" className="font-semibold text-on-surface">Ghi chú</label>
-              <span className="tabular-nums text-on-surface-variant">{form.note.length}/{MOCK_LIMITS.note}</span>
+              <span className="tabular-nums text-on-surface-variant">{form.note.length}/{LIMITS.note}</span>
             </div>
             <textarea id="f-note" rows={2} className={`${FIELD} resize-none`} value={form.note} onChange={(e) => set("note", e.target.value)} />
           </div>
 
-          {DEV_INFO && (
+          {dev && (
             <div className="rounded-xl px-3 py-2 bg-surface-low border border-outline-variant flex items-center justify-between text-[11px]">
               <span className="text-on-surface-variant">Công thức ID thông báo</span>
               <code className="font-semibold text-primary tabular-nums">1000 + {slotNumber}×10 + {firstDay} = {notifId}</code>

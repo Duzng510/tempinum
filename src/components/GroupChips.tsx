@@ -1,4 +1,4 @@
-import { groupSlotFor, slotClass, slotDotClass } from "../mock.ts";
+import { groupSlotFor, slotClass, slotDotClass } from "../theme.ts";
 
 type Props = {
   groups: [string, number][];
