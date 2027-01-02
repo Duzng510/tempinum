@@ -1,6 +1,10 @@
 # T008 — `src/time.ts`, `src/templates.ts`, `src/templateBuckets.ts`
 
-Registry row: `T008 | src/time.ts -> templates.ts -> templateBuckets.ts | DOING | PR #8`.
+Registry row: `T008 | src/time.ts -> templates.ts -> templateBuckets.ts | DONE | PR #8`.
+**Landing (measured 2027-01-02):** the owner squash-merged PR #8 into `main` as `36de2e7`; `main` was
+fetched before this line was written, and the merge SHA lives here rather than in the registry cell
+because the gate pins that cell to `^PR #[0-9]+$` (`tools/verify.sh`, the `registry shape` step) —
+`PR #8 @ 36de2e7` would turn the check red.
 Acceptance (SPEC §7): `dayRangeLabel` + the `[start, end)` bucket correct; apply **appends**.
 
 ## What landed
@@ -180,31 +184,41 @@ js headroom, and T010 — which drops the mock re-exports once the screens impor
 - Alert arming for 12 appended rows at once, and whether 24 more entries fit the device's pending
   notification budget: T012/T013, device-only by nature (SPEC §9).
 
-## Open calls for the owner
+## Calls closed by the owner at landing (2027-01-02)
 
-Answered in the review round of 2027-01-02, and recorded where they are consumed:
+| Call | Verdict | Where it is now law |
+| --- | --- | --- |
+| The 24 bloc times (12 + 12) | **confirmed verbatim** — the owner read all 24 lines before agreeing, so no blind approval | SPEC §6 Templates, §9 |
+| Applying a timetable twice | **skip rows identical on `title + startTime + endTime + daysOfWeek`** — neither a second copy nor a hard block of the whole template | SPEC §6 Templates, §9, registry T010 |
+| Applying into a full schedule | **all-or-nothing, counted on the new rows only** after that filter; outcome messages in Vietnamese (`Đã thêm X mục, bỏ qua Y mục đã có`; nothing-new says the schedule already holds the sample; no-fit names free places + rows needed) | SPEC §6, §9, registry T010 |
+| Alerts per day | **100**, one constant `MAX_ALARMS_PER_DAY = MAX_ITEMS * 2` | `src/store.ts`, SPEC §6/§9, README |
+| Exact alarms | **`USE_EXACT_ALARM`**, `SCHEDULE_EXACT_ALARM` only if the app reaches Google Play | SPEC §6 Notifications, §9, registry T011 |
+| Keystore | four secret **names** — values and storage path remain the owner's | SPEC §9, registry T016 |
 
-- **Overflow on apply** → all-or-nothing, capacity stated in Vietnamese (SPEC §6 Templates, §9). The rule
-  is code at T010; the only half still open is the double-apply sub-case below.
-- **Alerts per day** → 100, one constant (`MAX_ALARMS_PER_DAY` in `src/store.ts`), so the full-week
-  templates at 9–11 alarms/day now read as *fits*, not *unknown* (SPEC §6, §9).
-- **Exact alarms** → `USE_EXACT_ALARM` for T011, with the Google Play caveat written next to it: switch to
-  `SCHEDULE_EXACT_ALARM` only if the app is published (SPEC §6 Notifications, §9).
-- **Keystore** → the four secret names `ANDROID_KEYSTORE_B64` · `ANDROID_KEYSTORE_PASSWORD` ·
-  `ANDROID_KEY_ALIAS` · `ANDROID_KEY_PASSWORD`, names only; values and storage path stay the owner's (T016).
+**Reading the id formula against the new ceiling surfaced a real gap, now recorded as law:** the formula
+names a *(slot, weekday)* pair, so a row's start bell and its remind-before bell produce the **same** id and
+would overwrite one another. `1000 + 49*10 + 6 = 1496` bounds the **start-bell band only**; the remind bell
+needs a disjoint band that also stays clear of the reserved `999`/`950` while both bells together respect the
+100/day ceiling. No number was invented here — SPEC §6 (both places) and §9 carry the three constraints and
+the registry hands the framing to T011 and the implementation to T013.
 
-Still open:
+**Stray-CJK sweep, asked for after a typo in the agent's own report:** the report line *"không触发"* was an
+artifact of the chat message, not of the repo. Scanned every tracked file on `main` (89 files) and every
+commit message on every ref (48 commits) for Han / Hiragana / Katakana / Hangul / fullwidth codepoints with
+a Python range check — **0 hits**; the literal `触发` appears in no tracked file. The earlier `grep -P`
+attempt was discarded as evidence: it matched `·` and so could not distinguish CJK from Vietnamese diacritics.
 
-1. **Confirm the 24 bloc times.** The lines are in this round's report and in `src/templates.ts`; SPEC §6
-   and §9 keep the "awaiting confirmation" flag until the owner agrees. A change is a data edit in one file.
-2. **Does applying the same timetable twice append a second copy, or is it blocked?** `applyTemplate`
-   appends today, so doubling is what a block would have to change. T010 owns the button.
-3. Handed to T010 and written into its registry cell so they cannot drift: `src/usePomodoro.ts` (its
-   owner row is now named in SPEC §3), the local sort at `src/components/NotesPanel.tsx:23-25` that
-   duplicates `sortNotes`, `MOCK_LIMITS` in `src/mock.ts` which duplicates `LIMITS` in
-   `src/store.ts`, the inline day-part code at `src/components/TemplateSheet.tsx:57-64`, and the **144 B of
-   js** this row's re-exports added — the third through fifth found while wiring this row and left alone
-   for the same reason: they are component-adjacent edits and T010 rewrites those screens.
+**Still open, and deliberately not answered by the agent:** `src/components/TemplateSheet.tsx:32` still tells
+the user the hours are *"Giờ minh hoạ chờ chủ dự án chốt"* — the prototype's own wording
+(`prototype.html:767`), now stale because the times are confirmed. Editing it moves a
+`docs/ui/baseline/` screenshot, so the row that rewires this sheet (T010) takes the copy change with the
+owner's nod rather than silently.
+
+Carried to T010 and written into its registry cell so they cannot drift: `src/usePomodoro.ts` (its owner row
+is named in SPEC §3), the local sort at `src/components/NotesPanel.tsx:23-25` that duplicates `sortNotes`,
+`MOCK_LIMITS` in `src/mock.ts` duplicating `LIMITS` in `src/store.ts`, the inline day-part code at
+`src/components/TemplateSheet.tsx:57-64`, the **144 B of js** this row's re-exports added, and now the
+dedupe-plus-all-or-nothing apply rule.
 
 ## Rollback (L19)
 
@@ -218,5 +232,8 @@ The first removes everything this row added; nothing else references those six f
 the three merged-file edits — `MAX_ITEMS` / `MAX_SLOT_NUMBER` / `MAX_ALARMS_PER_DAY` and the exported
 `lowestFree` and the ceiling bound in
 `slotOf`, the three ceiling tests, and `src/mock.ts`'s six re-exports going back to their own copies — and
-puts the registry, SPEC and README back to the state `main` holds, which is `T008 | TODO |` with the
-owner's verdicts already recorded there by commit `7746ad3`.
+puts the registry, SPEC and README back to the state `main` holds. **Since this row landed as `36de2e7`,
+that state is `T008 | DONE | PR #8`, so a rollback of landed work is a forward commit on a new branch that
+also flips the row back, never a rewrite of `main`.** Landing is not the end of the file's story either:
+the calls above were closed after the merge, and the dedupe rule and the id-band constraint are code at
+T010/T011/T013 rather than here.
