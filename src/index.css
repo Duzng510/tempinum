@@ -261,6 +261,47 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* The type scale. Eight roles carry a size and the line box it is read at, and the two display roles
+   carry the negative tracking the prototype sets on large numerals. A role owns size and leading so a
+   line box cannot drift from screen to screen; weight stays a utility, because the same size is set bold
+   in a row title and regular in a caption under it. The two 12px roles differ only in leading: `t-label`
+   is the dense chip and button family, whose 16px box is what keeps a padded pill the height it has
+   always been, and `t-body` is running text. */
+.t-micro {
+  font-size: 10px;
+  line-height: 1.5;
+}
+.t-meta {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.t-label {
+  font-size: 12px;
+  line-height: 16px;
+}
+.t-body {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.t-item {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.t-heading {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.t-title {
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.t-display {
+  font-size: 48px;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }
@@ -325,6 +366,9 @@ body {
   background: var(--md-outline);
 }
 
+/* A closed sheet is invisible but still in the accessibility tree — opacity 0 hides it from eyes only — so
+   every sheet also carries aria-hidden and inert while closed, or a screen reader reads its form fields and
+   Tab walks into a panel nobody can see. */
 .sheet-backdrop {
   opacity: 0;
   pointer-events: none;
@@ -386,6 +430,19 @@ body {
 
 .pomo-ring {
   transition: stroke-dashoffset 450ms var(--m3-ease), stroke 250ms var(--m3-ease);
+}
+
+/* App.tsx skips the theme reveal when the owner asked for reduced motion, but the sheet, the chip marker and
+   the toast spring are plain transitions this file declares, so the preference is answered here too. The
+   countdown bar is deliberately not silenced: its animation is the toast's time left made visible, and
+   freezing it would hide information rather than movement. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
+  .toast-enter {
+    animation: none;
+  }
 }
 
 /* The 8 group colours, hex-for-hex from the prototype's SLOT_COLORS. A class per slot so a

@@ -82,18 +82,18 @@ function ToastCard({ card, stack }: { card: ToastView; stack: Toasts }) {
       className="toast-enter toast-card pointer-events-auto relative w-full text-left rounded-2xl px-3.5 py-2.5 shadow-lg border border-outline-variant flex items-start gap-2.5 overflow-hidden select-none touch-pan-y"
     >
       <span
-        className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 ${BADGE[card.tone]}`}
+        className={`w-5 h-5 rounded-full t-meta font-bold flex items-center justify-center shrink-0 mt-0.5 ${BADGE[card.tone]}`}
       >
         {MARK[card.tone]}
       </span>
-      <div className="text-[12px] font-medium text-on-surface min-w-0 flex-1">
+      <div className="t-body font-medium text-on-surface min-w-0 flex-1">
         {card.lines.slice(0, 3).map((line, i) => (
-          <div key={i} className="leading-snug">
+          <div key={i}>
             {line}
           </div>
         ))}
         {card.lines.length > 3 && (
-          <div className="text-[11px] font-semibold text-on-surface-variant mt-0.5">
+          <div className="t-meta font-semibold text-on-surface-variant mt-0.5">
             và {card.lines.length - 3} nữa.
           </div>
         )}

@@ -4,7 +4,7 @@ Weekly recurring schedule + Pomodoro that runs offline on Android. Reminders fir
 
 Single user, local only. Data lives in the device's `localStorage`; the only way out is a JSON export. No login, no account, no cloud.
 
-**Status:** through T012, with T013 on its branch — the prototype's screens are cloned and the schedule, notes and pomodoro screens read the device store (`src/store.ts`, `src/notes.ts`, `src/pomodoro.ts`, `src/usePomodoro.ts`); `src/mock.ts` is deleted. `src/syncGuard.ts` is written and under test, but no screen calls it yet. From T011 the Android shell is committed (`android/`, `capacitor.config.ts`, the manifest permissions and the two notification id bands). From T012 the alert sync is a diff (`src/alertDiff.ts`, under test): one changed row re-arms that row's bells and leaves every other armed bell exactly as it is. From T013 `src/notifications.ts` writes that diff to the device, the settings buttons report what actually moved, and `.github/workflows/build-apk.yml` builds the debug APK. Whether any of it rings on a phone is still **not measured** — no device, no SDK here. Features land in roadmap order: `docs/TASKS.md`, spec in `docs/SPEC.md`.
+**Status:** through T013, with T014 on its branch — the schedule, notes and pomodoro screens read the device store (`src/store.ts`, `src/notes.ts`, `src/pomodoro.ts`, `src/usePomodoro.ts`); `src/mock.ts` is deleted. `src/syncGuard.ts` is written and under test, but no screen calls it yet. From T011 the Android shell is committed (`android/`, `capacitor.config.ts`, the manifest permissions and the two notification id bands). From T012 the alert sync is a diff (`src/alertDiff.ts`, under test): one changed row re-arms that row's bells and leaves every other armed bell exactly as it is. From T013 `src/notifications.ts` writes that diff to the device, the settings buttons report what actually moved, and `.github/workflows/build-apk.yml` builds the debug APK that CI now hands back as an artifact. From T014 the screens speak one eight-role type scale declared in `src/index.css` and the gate scores it — no text size outside the roles, no dead `leading-*`/`tracking-*` beside one, every form `noValidate`, and the six surface tones monotonic in luminance in both themes — with the theme choice persisted in `src/appearance.ts`. Whether a bell rings on a phone is still **not measured** — no device, no SDK here. Features land in roadmap order: `docs/TASKS.md`, spec in `docs/SPEC.md`.
 
 ## Requirements
 
@@ -122,7 +122,7 @@ Order: pinned first, then most recently updated — in the panel, in the key, an
 
 ## Configuration
 
-No environment variables, no accounts, no cloud. Runtime state is the `localStorage` keys above; theme preference lives in `tempinum:v1:theme` (`auto` | `light` | `dark`).
+No environment variables, no accounts, no cloud. Runtime state is the `localStorage` keys above; theme preference lives in `tempinum:v1:theme` (`auto` | `light` | `dark`). A press on the Settings screen is the only thing that writes it, and a read never does, so a device nobody configured holds no value and follows the system until the owner says otherwise (`src/appearance.ts`). Anything unrecognised falls back to `auto`.
 
 ## Check command
 

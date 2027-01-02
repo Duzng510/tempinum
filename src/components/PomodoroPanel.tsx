@@ -38,11 +38,11 @@ export function PomodoroPanel(props: Props) {
     <section className="h-full flex flex-col">
       <header className="px-4 pt-1.5 pb-2 flex items-center justify-between bg-surface shrink-0">
         <div>
-          <h1 className="text-[21px] font-bold tracking-tight text-on-surface leading-tight">Pomodoro</h1>
-          <p className="text-[12px] text-on-surface-variant">Theo giờ thiết bị · Wall-clock</p>
+          <h1 className="t-title font-bold text-on-surface">Pomodoro</h1>
+          <p className="t-body text-on-surface-variant">Theo giờ thiết bị · Wall-clock</p>
         </div>
         {props.dev && (
-          <span className="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-[11px] font-semibold tabular-nums">
+          <span className="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant t-meta font-semibold tabular-nums">
             Alert ID #{props.alertId}
           </span>
         )}
@@ -55,7 +55,7 @@ export function PomodoroPanel(props: Props) {
               key={m}
               type="button"
               onClick={() => props.onPreset(m)}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition ${
+              className={`px-4 py-1.5 rounded-full t-label font-semibold transition ${
                 m === props.presetMinutes ? "bg-surface-lowest text-primary shadow-sm" : "text-on-surface-variant"
               }`}
             >
@@ -80,8 +80,8 @@ export function PomodoroPanel(props: Props) {
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className={`px-3 py-0.5 rounded-full text-[11px] font-bold mb-2 ${meta.badge}`}>{meta.label}</span>
-            <span className="text-[48px] font-bold tracking-tight text-on-surface tabular-nums leading-none">
+            <span className={`px-3 py-0.5 rounded-full t-meta font-bold mb-2 ${meta.badge}`}>{meta.label}</span>
+            <span className="t-display font-bold text-on-surface tabular-nums">
               {mm}:{ss}
             </span>
             <div className="flex items-center gap-2 mt-3.5">
@@ -96,7 +96,7 @@ export function PomodoroPanel(props: Props) {
           <button type="button" title="Đặt lại" aria-label="Đặt lại" onClick={props.onReset} className="w-12 h-12 rounded-full m3-card text-on-surface-variant flex items-center justify-center active:scale-95 transition">
             {Icons.reset}
           </button>
-          <button type="button" onClick={props.onToggle} className="h-12 px-8 rounded-full bg-primary text-on-primary text-sm font-semibold shadow-sm flex items-center gap-2 active:scale-95 transition">
+          <button type="button" onClick={props.onToggle} className="h-12 px-8 rounded-full bg-primary text-on-primary t-item font-semibold shadow-sm flex items-center gap-2 active:scale-95 transition">
             {props.running ? Icons.pause : Icons.play}
             <span>{props.running ? "Tạm dừng" : "Bắt đầu"}</span>
           </button>
@@ -107,20 +107,20 @@ export function PomodoroPanel(props: Props) {
 
         <div className="w-full m3-card rounded-2xl p-3.5 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-on-surface">Thống kê trên thiết bị</span>
-            <span className="text-[11px] text-on-surface-variant">Lưu 60 ngày gần nhất</span>
+            <span className="t-label font-bold text-on-surface">Thống kê trên thiết bị</span>
+            <span className="t-meta text-on-surface-variant">Lưu 60 ngày gần nhất</span>
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-xl p-2.5 bg-surface-low border border-outline-variant">
-              <div className="text-[11px] text-on-surface-variant">Hôm nay</div>
-              <div className="text-[20px] font-bold text-on-surface tabular-nums">
-                {props.sessions} <span className="text-xs font-medium text-on-surface-variant">phiên</span>
+              <div className="t-meta text-on-surface-variant">Hôm nay</div>
+              <div className="t-title font-bold text-on-surface tabular-nums">
+                {props.sessions} <span className="t-label font-medium text-on-surface-variant">phiên</span>
               </div>
             </div>
             <div className="rounded-xl p-2.5 bg-surface-low border border-outline-variant">
-              <div className="text-[11px] text-on-surface-variant">Tổng phút</div>
-              <div className="text-[20px] font-bold text-on-surface tabular-nums">
-                {props.minutes} <span className="text-xs font-medium text-on-surface-variant">phút</span>
+              <div className="t-meta text-on-surface-variant">Tổng phút</div>
+              <div className="t-title font-bold text-on-surface tabular-nums">
+                {props.minutes} <span className="t-label font-medium text-on-surface-variant">phút</span>
               </div>
             </div>
           </div>
@@ -135,7 +135,7 @@ export function PomodoroPanel(props: Props) {
                 </div>
               ))}
             </div>
-            <div className="flex items-center justify-between text-[10px] font-medium text-on-surface-variant mt-1.5 px-1.5">
+            <div className="flex items-center justify-between t-micro font-medium text-on-surface-variant mt-1.5 px-1.5">
               {props.bars.map((b, i) => (
                 <span key={i} className={b.today ? "text-primary font-bold" : undefined}>
                   {b.today ? "Nay" : b.label}

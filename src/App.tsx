@@ -6,6 +6,7 @@ import { createNote, readNotes, reviseNote, sortNotes, togglePin, writeNotes } f
 import { readStats, statsForExport } from "./pomodoro.ts";
 import { SAMPLE_ITEMS, applyTemplate } from "./templates.ts";
 import { alertsOnDevice, armTestAlert, syncScheduleAlerts, TEST_ALERT_DELAY_SECONDS, type AlertSyncReport } from "./notifications.ts";
+import { readThemePref, resolveTheme, writeThemePref } from "./appearance.ts";
 import { usePomodoro } from "./usePomodoro.ts";
 import { DayTabs } from "./components/DayTabs.tsx";
 import { GroupChips } from "./components/GroupChips.tsx";
@@ -45,9 +46,14 @@ function loadItems(): ItemsRead {
 }
 
 export default function App() {
-  const today = new Date();
+  /* The header date line and the now-card minutes are read from this Date, so the screen has to be told
+     when the minute changes: nothing else wakes it. */
+  const [today, setToday] = useState(() => new Date());
   const [tab, setTab] = useState<TabKey>("schedule");
-  const [themePref, setThemePref] = useState<ThemePreference>("light");
+  const [themePref, setThemePref] = useState<ThemePreference>(() => readThemePref(localStorage));
+  const [systemDark, setSystemDark] = useState(
+    () => window.matchMedia("(prefers-color-scheme: dark)").matches,
+  );
   const [themeOrigin, setThemeOrigin] = useState({ x: 0, y: 0 });
   const [day, setDay] = useState(today.getDay());
   const [group, setGroup] = useState<string | null>(null);
@@ -63,6 +69,37 @@ export default function App() {
   const [templateOpen, setTemplateOpen] = useState(false);
   const [templateKey, setTemplateKey] = useState<TemplateKey>("student");
   const pomo = usePomodoro(localStorage);
+
+  /* Armed to the next minute boundary instead of polling, so the clock cannot drift a second behind the
+     wall it is meant to show. A hidden tab gets its timers throttled, so coming back to the foreground
+     re-measures at once rather than waiting for whatever the browser decided to fire. */
+  useEffect(() => {
+    let timer = 0;
+    const arm = () => {
+      timer = window.setTimeout(() => {
+        setToday(new Date());
+        arm();
+      }, 60_000 - (Date.now() % 60_000));
+    };
+    arm();
+    const resync = () => {
+      if (document.visibilityState === "visible") setToday(new Date());
+    };
+    document.addEventListener("visibilitychange", resync);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", resync);
+    };
+  }, []);
+
+  /* Only an "auto" device follows the system, and it has to notice mid-session: the WebView keeps the page
+     alive while the OS moves between its own light and dark schedules. */
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const nextSlot = () => lowestFree(new Set(items.map((i) => i.slotNumber)));
 
@@ -107,15 +144,16 @@ export default function App() {
 
   useEffect(() => {
     const root = document.documentElement;
+    const paint = resolveTheme(themePref, systemDark);
     root.style.setProperty("--vt-x", `${themeOrigin.x}px`);
     root.style.setProperty("--vt-y", `${themeOrigin.y}px`);
     const animatable = document as Document & { startViewTransition?: (cb: () => void) => unknown };
     if (!animatable.startViewTransition || prefersReducedMotion()) {
-      root.setAttribute("data-theme", themePref);
+      root.setAttribute("data-theme", paint);
       return;
     }
-    animatable.startViewTransition(() => root.setAttribute("data-theme", themePref));
-  }, [themePref, themeOrigin]);
+    animatable.startViewTransition(() => root.setAttribute("data-theme", paint));
+  }, [themePref, themeOrigin, systemDark]);
 
   /* The sync answers with what moved, so the sentence the reader gets is counted from the diff rather than
      written ahead of it. A device that holds the schedule already is told exactly that, and a refusal is
@@ -202,7 +240,7 @@ export default function App() {
 
   return (
     <div className="h-full flex flex-col overflow-hidden relative bg-surface">
-      <div className="h-8 px-5 flex items-center justify-between text-[11px] font-semibold text-on-surface bg-surface shrink-0 select-none z-20">
+      <div className="h-8 px-5 flex items-center justify-between t-meta font-semibold text-on-surface bg-surface shrink-0 select-none z-20">
         <span className="tabular-nums">{clockStamp()}</span>
         <div className="flex items-center gap-1.5 text-on-surface-variant">
           {statusWifi}
@@ -215,15 +253,15 @@ export default function App() {
           <section className="h-full flex flex-col">
             <header className="px-4 pt-1.5 pb-2 flex items-center justify-between bg-surface shrink-0">
               <div>
-                <h1 className="text-[21px] font-bold tracking-tight text-on-surface leading-tight">Tempinum</h1>
-                <p className="text-[12px] font-medium text-on-surface-variant">{headerDateLine(today)}</p>
+                <h1 className="t-title font-bold text-on-surface">Tempinum</h1>
+                <p className="t-body font-medium text-on-surface-variant">{headerDateLine(today)}</p>
               </div>
               <button
                 type="button"
                 onClick={() => {
                   void syncAlarms();
                 }}
-                className="h-9 px-3 rounded-full m3-card flex items-center gap-1.5 text-[11.5px] font-semibold text-on-surface-variant active:scale-[0.96] transition"
+                className="h-9 px-3 rounded-full m3-card flex items-center gap-1.5 t-body font-semibold text-on-surface-variant active:scale-[0.96] transition"
                 title="Đồng bộ báo thức"
               >
                 <span className="w-2 h-2 rounded-full bg-success" />
@@ -236,7 +274,7 @@ export default function App() {
                 <div className="rounded-2xl p-3 bg-warning-container text-on-warning-container border border-warning/25">
                   <div className="flex items-start gap-2.5">
                     <span className="mt-0.5 shrink-0 text-warning">{Icons.alert}</span>
-                    <div className="text-[11.5px] leading-relaxed min-w-0">
+                    <div className="t-body min-w-0">
                       <div className="font-bold">Dữ liệu lịch có phần bị hỏng</div>
                       <p className="mt-0.5 opacity-90">
                         Đang hiển thị các mục còn đọc được. Dữ liệu gốc vẫn được giữ trên máy và tự
@@ -269,13 +307,13 @@ export default function App() {
                   <div className="w-11 h-11 rounded-2xl bg-primary-container text-on-primary-container mx-auto flex items-center justify-center">
                     {Icons.calendar}
                   </div>
-                  <div className="text-sm font-bold text-on-surface">Chưa có lịch cho ngày này</div>
-                  <p className="text-[12px] text-on-surface-variant">Thêm mục lịch mới hoặc chọn nhanh thời gian biểu mẫu 12 bloc.</p>
+                  <div className="t-item font-bold text-on-surface">Chưa có lịch cho ngày này</div>
+                  <p className="t-body text-on-surface-variant">Thêm mục lịch mới hoặc chọn nhanh thời gian biểu mẫu 12 bloc.</p>
                   <div className="flex items-center justify-center gap-2 pt-1">
-                    <button type="button" onClick={() => setTemplateOpen(true)} className="px-3.5 py-2 rounded-full bg-secondary-container text-on-secondary-container text-xs font-semibold">
+                    <button type="button" onClick={() => setTemplateOpen(true)} className="px-3.5 py-2 rounded-full bg-secondary-container text-on-secondary-container t-label font-semibold">
                       Mở mẫu lịch
                     </button>
-                    <button type="button" onClick={() => openItemSheet(null)} className="px-3.5 py-2 rounded-full bg-primary text-on-primary text-xs font-semibold">
+                    <button type="button" onClick={() => openItemSheet(null)} className="px-3.5 py-2 rounded-full bg-primary text-on-primary t-label font-semibold">
                       Thêm mới
                     </button>
                   </div>
@@ -343,6 +381,9 @@ export default function App() {
             exportPreview={exportPreview}
             dev={DEV_INFO}
             onTheme={(pref, origin) => {
+              /* A press is the only thing that gets remembered: boot reads the key without writing one, so
+                 a device nobody configured keeps no theme stored and still follows the system. */
+              writeThemePref(localStorage, pref);
               setThemeOrigin(origin);
               setThemePref(pref);
             }}
@@ -374,7 +415,7 @@ export default function App() {
               <span className={`px-4 py-1 rounded-full transition-colors duration-200 flex items-center justify-center ${on ? "bg-primary-container text-on-primary-container" : ""}`}>
                 {icon}
               </span>
-              <span className="text-[11px] font-semibold">{label}</span>
+              <span className="t-meta font-semibold">{label}</span>
             </button>
           );
         })}

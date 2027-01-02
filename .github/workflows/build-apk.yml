@@ -35,26 +35,16 @@ jobs:
           distribution: temurin
           cache: gradle
 
-      - name: Read the platform this project compiles against
-        id: sdk
-        run: |
-          platform="$(awk -F'=' '/^ *compileSdkVersion/ { gsub(/[[:space:]]/, "", $2); print $2 }' android/variables.gradle)"
-          if [ -z "$platform" ]; then
-            echo "compileSdkVersion is missing from android/variables.gradle" >&2
-            exit 1
-          fi
-          echo "platform=android-$platform" >> "$GITHUB_OUTPUT"
-
-      - name: Install the Android SDK
+      - name: Install the Android SDK command line tools
         uses: android-actions/setup-android@v4
         with:
-          # The platform number is read from the project instead of restated here, so bumping the SDK is
-          # one edit in one file. No build-tools version is written: the Gradle plugin knows which one it
-          # asks for and fetches it once the licences are accepted, and a copy of that number here can
-          # only ever go stale.
-          packages: >-
-            platform-tools
-            ${{ steps.sdk.outputs.platform }}
+          # Only the tools, never a platform number. The project states an API level while the SDK
+          # repository publishes that level as minor packages (`platforms;android-37.0` and up), so this file
+          # cannot name an installable id from the project's own number without inventing a patch version —
+          # and a patch version written here is a second owner of a fact the build already knows. The Gradle
+          # plugin holds both halves, so it fetches the platform and the build-tools it asks for once the
+          # licences are accepted.
+          packages: platform-tools
 
       - run: npm ci
       - run: npm run build
