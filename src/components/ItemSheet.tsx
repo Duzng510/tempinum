@@ -19,7 +19,7 @@ type Props = {
 };
 
 const FIELD =
-  "w-full rounded-xl px-3 py-2 text-[13px] bg-surface-low text-on-surface border border-outline-variant focus:outline-none focus:border-primary";
+  "w-full rounded-xl px-3 py-2 t-body bg-surface-low text-on-surface border border-outline-variant focus:outline-none focus:border-primary";
 
 function initial(item: Item | null, defaultDay: number) {
   return {
@@ -101,7 +101,7 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, dev, onClose, on
           <div className="w-9 h-1 rounded-full bg-surface-highest" />
         </div>
         <div className="px-5 pb-2 flex items-center justify-between shrink-0">
-          <h2 className="text-[16px] font-bold text-on-surface">{item ? "Chỉnh sửa mục lịch" : "Thêm mục lịch mới"}</h2>
+          <h2 className="t-heading font-bold text-on-surface">{item ? "Chỉnh sửa mục lịch" : "Thêm mục lịch mới"}</h2>
           <button type="button" onClick={onClose} className="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center">
             {Icons.close}
           </button>
@@ -109,7 +109,7 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, dev, onClose, on
 
         <form noValidate onSubmit={submit} className="overflow-y-auto app-scroll px-5 pb-5 space-y-3">
           <div>
-            <div className="flex justify-between text-xs mb-1">
+            <div className="flex justify-between t-label mb-1">
               <label htmlFor="f-title" className="font-semibold text-on-surface">Tiêu đề</label>
               <span className="tabular-nums text-on-surface-variant">{form.title.length}/{LIMITS.title}</span>
             </div>
@@ -121,11 +121,11 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, dev, onClose, on
               value={form.title}
               onChange={(e) => set("title", e.target.value)}
             />
-            {titleErr && <p className="text-[11px] text-error mt-1">{titleErr}</p>}
+            {titleErr && <p className="t-meta text-error mt-1">{titleErr}</p>}
           </div>
 
           <div>
-            <div className="text-xs font-semibold text-on-surface mb-1.5">Thứ lặp lại</div>
+            <div className="t-label font-semibold text-on-surface mb-1.5">Thứ lặp lại</div>
             {/* Monday first, like the day strip on the schedule screen, while each button still toggles its
                 own getDay() index so a selection reaches the data contract unchanged. */}
             <div className="flex items-center justify-between gap-1">
@@ -140,7 +140,7 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, dev, onClose, on
                     else next.add(i);
                     set("days", next);
                   }}
-                  className={`w-9 h-9 rounded-full text-[11px] font-bold transition ${
+                  className={`w-9 h-9 rounded-full t-meta font-bold transition ${
                     form.days.has(i) ? "bg-primary text-on-primary" : "bg-surface-container text-on-surface-variant"
                   }`}
                 >
@@ -148,24 +148,24 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, dev, onClose, on
                 </button>
               ))}
             </div>
-            {dayErr && <p className="text-[11px] text-error mt-1">{dayErr}</p>}
+            {dayErr && <p className="t-meta text-error mt-1">{dayErr}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label htmlFor="f-start" className="block text-xs font-semibold text-on-surface mb-1">Bắt đầu</label>
+              <label htmlFor="f-start" className="block t-label font-semibold text-on-surface mb-1">Bắt đầu</label>
               <input id="f-start" type="time" className={`${FIELD} tabular-nums`} value={form.start} onChange={(e) => set("start", e.target.value)} />
             </div>
             <div>
-              <label htmlFor="f-end" className="block text-xs font-semibold text-on-surface mb-1">Kết thúc</label>
+              <label htmlFor="f-end" className="block t-label font-semibold text-on-surface mb-1">Kết thúc</label>
               <input id="f-end" type="time" className={`${FIELD} tabular-nums`} value={form.end} onChange={(e) => set("end", e.target.value)} />
             </div>
           </div>
-          {timeErr && <p className="text-[11px] text-error mt-1">{timeErr}</p>}
+          {timeErr && <p className="t-meta text-error mt-1">{timeErr}</p>}
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label htmlFor="f-remind" className="block text-xs font-semibold text-on-surface mb-1">Nhắc trước (phút)</label>
+              <label htmlFor="f-remind" className="block t-label font-semibold text-on-surface mb-1">Nhắc trước (phút)</label>
               <input
                 id="f-remind"
                 type="number"
@@ -175,10 +175,10 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, dev, onClose, on
                 value={form.remind}
                 onChange={(e) => set("remind", e.target.value)}
               />
-              <div className="text-[11px] text-on-surface-variant mt-0.5">{remindText(form.remind || 0)}</div>
+              <div className="t-meta text-on-surface-variant mt-0.5">{remindText(form.remind || 0)}</div>
             </div>
             <div>
-              <div className="flex justify-between text-xs mb-1">
+              <div className="flex justify-between t-label mb-1">
                 <label htmlFor="f-group" className="font-semibold text-on-surface">Nhóm</label>
                 <span className="tabular-nums text-on-surface-variant">{form.group.length}/{LIMITS.group}</span>
               </div>
@@ -187,7 +187,7 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, dev, onClose, on
           </div>
 
           <div>
-            <div className="text-xs font-semibold text-on-surface mb-1.5">Màu pastel (colorId 0–7)</div>
+            <div className="t-label font-semibold text-on-surface mb-1.5">Màu pastel (colorId 0–7)</div>
             <div className="flex items-center justify-between gap-1.5">
               {SLOT_NAMES.map((name, i) => (
                 <button
@@ -206,7 +206,7 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, dev, onClose, on
           </div>
 
           <div>
-            <div className="flex justify-between text-xs mb-1">
+            <div className="flex justify-between t-label mb-1">
               <label htmlFor="f-note" className="font-semibold text-on-surface">Ghi chú</label>
               <span className="tabular-nums text-on-surface-variant">{form.note.length}/{LIMITS.note}</span>
             </div>
@@ -214,28 +214,28 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, dev, onClose, on
           </div>
 
           {dev && (
-            <div className="rounded-xl px-3 py-2 bg-surface-low border border-outline-variant flex items-center justify-between text-[11px]">
+            <div className="rounded-xl px-3 py-2 bg-surface-low border border-outline-variant flex items-center justify-between t-meta">
               <span className="text-on-surface-variant">Công thức ID thông báo</span>
               <code className="font-semibold text-primary tabular-nums">1000 + {slotNumber}×10 + {firstDay} = {notifId}</code>
             </div>
           )}
 
           <label className="flex items-center justify-between p-2.5 rounded-xl bg-surface-low border border-outline-variant cursor-pointer">
-            <span className="text-xs font-semibold text-on-surface">Bật báo thức Android</span>
+            <span className="t-label font-semibold text-on-surface">Bật báo thức Android</span>
             <input type="checkbox" className="w-4 h-4 accent-primary" checked={form.enabled} onChange={(e) => set("enabled", e.target.checked)} />
           </label>
 
           <div className="flex items-center justify-between gap-2 pt-1">
             {item && (
-              <button type="button" onClick={onDelete} className="px-4 py-2.5 rounded-full text-xs font-semibold bg-error-container text-on-error-container">
+              <button type="button" onClick={onDelete} className="px-4 py-2.5 rounded-full t-label font-semibold bg-error-container text-on-error-container">
                 Xoá
               </button>
             )}
             <div className="flex items-center gap-2 ml-auto">
-              <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-full text-xs font-semibold bg-surface-container text-on-surface-variant">
+              <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-full t-label font-semibold bg-surface-container text-on-surface-variant">
                 Huỷ
               </button>
-              <button type="submit" className="px-5 py-2.5 rounded-full text-xs font-semibold bg-primary text-on-primary">
+              <button type="submit" className="px-5 py-2.5 rounded-full t-label font-semibold bg-primary text-on-primary">
                 Lưu mục
               </button>
             </div>

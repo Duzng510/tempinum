@@ -33,28 +33,28 @@ export function ItemRow({ item, groupFilter, onToggle, onOpen }: Props) {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-0.5">
           <span
-            className={`text-[11.5px] font-bold tabular-nums ${
+            className={`t-body font-bold tabular-nums ${
               off ? "text-on-surface-disabled" : "text-on-surface-variant"
             }`}
           >
             {item.startTime}–{item.endTime}
           </span>
           {off && (
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-disabled text-[10px] font-semibold">
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-disabled t-micro font-semibold">
               {Icons.bellOff}
               Đã tắt
             </span>
           )}
         </div>
         <div
-          className={`text-[14px] font-semibold truncate ${
+          className={`t-item font-semibold truncate ${
             off ? "text-on-surface-disabled" : "text-on-surface"
           }`}
         >
           {item.title}
         </div>
         <div
-          className={`flex items-center flex-wrap gap-1.5 mt-1 text-[11px] ${
+          className={`flex items-center flex-wrap gap-1.5 mt-1 t-meta ${
             off ? "text-on-surface-disabled" : "text-on-surface-variant"
           }`}
         >
@@ -63,7 +63,7 @@ export function ItemRow({ item, groupFilter, onToggle, onOpen }: Props) {
           <span>{remindText(item.remindBeforeMinutes)}</span>
           {showPill && (
             <span
-              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold border ${pillSlot}`}
+              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full t-micro font-semibold border ${pillSlot}`}
             >
               <span className={`w-1.5 h-1.5 rounded-full ${dotSlot}`} />
               {item.group}

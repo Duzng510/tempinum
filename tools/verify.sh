@@ -3,7 +3,7 @@
 set -uo pipefail
 export LC_ALL=C
 
-CHECKS=(preconditions "registry shape" typecheck "unit tests" "secret scan" "token law" "vite build" "bundle sizes" "offline assets" "gate writes nothing")
+CHECKS=(preconditions "registry shape" typecheck "unit tests" "secret scan" "token law" "scale and ladder" "vite build" "bundle sizes" "offline assets" "gate writes nothing")
 
 gate_aborted() {
   printf 'FAIL  %s\nGATE: FAIL (1 check(s) failed, 0 pass, 0 skip)\n' "$1"
@@ -211,6 +211,103 @@ $hex"
   fi
 }
 if should_measure "token law" T004; then check_tokens; fi
+
+# 6c. scale and ladder law (spec §5, T014 acceptance): the screens carry the eight declared type roles and
+# no other text size, a form never hands validation to the browser engine, and the tonal ladder is strictly
+# monotonic in both themes with the elevation direction inverted between them.
+check_scale() {
+  local problems="" roles role_problems stray lead track forms ladder
+
+  roles=$(awk '
+    function flush() {
+      if (name != "") {
+        total++
+        if (!fs) role_problems = role_problems ".t-" name " declares no font-size" ORS
+        if (!lh) role_problems = role_problems ".t-" name " declares no line-height" ORS
+      }
+      name = ""; fs = 0; lh = 0
+    }
+    /^\.t-[a-z]+[ \t]*\{/ { flush(); name = $0; sub(/^\.t-/, "", name); sub(/[ \t]*\{.*/, "", name); next }
+    name != "" && /font-size:/ { fs = 1 }
+    name != "" && /line-height:/ { lh = 1 }
+    /^}/ { flush() }
+    END { printf "%d\n%s", total, role_problems }
+  ' src/index.css 2>/dev/null)
+  if [[ $(printf '%s' "$roles" | head -1) != 8 ]]; then
+    problems+="the type scale has $(printf '%s' "$roles" | head -1) role(s) in src/index.css, not 8"$'\n'
+  fi
+  problems+="$(printf '%s\n' "$roles" | tail -n +2)"
+
+  stray=$(grep -rnoE '\btext-(\[[0-9.]+(px|rem|em|%)\]|xs|sm|base|lg|xl|[2-9]xl)\b' src --include='*.tsx' index.html 2>/dev/null)
+  [[ -n $stray ]] && problems+="text outside the type roles:
+$stray"$'\n'
+
+  lead=$(grep -rnoE '\bleading-[a-z0-9]+' src --include='*.tsx' index.html 2>/dev/null)
+  [[ -n $lead ]] && problems+="a role owns the line box, so a leading utility here would be silently overridden:
+$lead"$'\n'
+
+  track=$(grep -rnE 't-(title|display)[^"]*tracking-|tracking-[^"]*t-(title|display)' src --include='*.tsx' index.html 2>/dev/null)
+  [[ -n $track ]] && problems+="tracking set beside the role that already carries it:
+$track"$'\n'
+
+  forms=$(grep -rn '<form' src --include='*.tsx' 2>/dev/null | grep -v 'noValidate')
+  [[ -n $forms ]] && problems+="a form without noValidate hands validation to the engine:
+$forms"$'\n'
+
+  # Elevation order, not declaration order: the base surface sits between lowest and low in the prototype's
+  # own hexes, so the ladder reads lowest -> base -> low -> container -> high -> highest. Light descends,
+  # dark ascends — both directions are pinned, because a law that only asks for "some" strict order is
+  # satisfied by a theme whose steps run the wrong way.
+  ladder=$(awk '
+    function hex2(ch) { return index("0123456789abcdef", tolower(ch)) - 1 }
+    function lum(h, i, c, v) {
+      for (i = 0; i < 3; i++) {
+        c = (hex2(substr(h, 1 + i * 2, 1)) * 16 + hex2(substr(h, 2 + i * 2, 1))) / 255
+        if (hex2(substr(h, 1 + i * 2, 1)) < 0 || c != c) return -1
+        v[i + 1] = (c <= 0.03928) ? c / 12.92 : exp(2.4 * log((c + 0.055) / 1.055))
+      }
+      return 0.2126 * v[1] + 0.7152 * v[2] + 0.0722 * v[3]
+    }
+    BEGIN { n = split("md-surface-lowest md-surface md-surface-low md-surface-container md-surface-high md-surface-highest", order, " ") }
+    /@theme[ \t]+static/ { region = "light" }
+    /^\[data-theme="dark"\]/ { region = "dark" }
+    /^[ \t]*\}/ { region = "" }
+    region != "" && match($0, /--[A-Za-z0-9-]+[ \t]*:[ \t]*#[0-9a-fA-F]{6}/) {
+      pair = substr($0, RSTART, RLENGTH)
+      key = pair; sub(/:.*/, "", key); gsub(/[- \t]/, "", key)
+      val = pair; sub(/^.*#[ \t]*/, "", val)
+      hexes[region, key] = val
+    }
+    END {
+      for (r of hexes) {}
+      for (t = 1; t <= 2; t++) {
+        theme = (t == 1) ? "light" : "dark"
+        prev = -1
+        for (i = 1; i <= n; i++) {
+          h = hexes[theme, order[i]]
+          if (h == "") { print theme " has no --" order[i]; continue }
+          l = lum(h)
+          if (l < 0) { print theme " --" order[i] " is not a 6-digit hex"; continue }
+          if (i > 1) {
+            if (theme == "light" && !(l < prev)) print "light ladder step " i-1 "->" i " does not darken (" prev " -> " l ")"
+            if (theme == "dark" && !(l > prev)) print "dark ladder step " i-1 "->" i " does not lighten (" prev " -> " l ")"
+          }
+          prev = l
+        }
+      }
+    }
+  ' src/index.css 2>/dev/null)
+  [[ -n $ladder ]] && problems+="tonal ladder:
+$ladder"$'\n'
+
+  if [[ -z $problems ]]; then
+    emit PASS "scale and ladder (8 roles, 6-rung ladder monotonic in 2 themes, forms noValidate)"
+  else
+    emit FAIL "scale and ladder"
+    detail "$problems"
+  fi
+}
+if should_measure "scale and ladder" T014; then check_scale; fi
 
 # 6b. offline law (spec §5, T004 acceptance): the shipped artifact must fetch nothing off-device.
 # Bundled React carries w3.org namespace literals, so only loadable references count: an

@@ -261,6 +261,47 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* The type scale. Eight roles carry a size and the line box it is read at, and the two display roles
+   carry the negative tracking the prototype sets on large numerals. A role owns size and leading so a
+   line box cannot drift from screen to screen; weight stays a utility, because the same size is set bold
+   in a row title and regular in a caption under it. The two 12px roles differ only in leading: `t-label`
+   is the dense chip and button family, whose 16px box is what keeps a padded pill the height it has
+   always been, and `t-body` is running text. */
+.t-micro {
+  font-size: 10px;
+  line-height: 1.5;
+}
+.t-meta {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.t-label {
+  font-size: 12px;
+  line-height: 16px;
+}
+.t-body {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.t-item {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.t-heading {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.t-title {
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.t-display {
+  font-size: 48px;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }

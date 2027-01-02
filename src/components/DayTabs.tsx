@@ -37,7 +37,7 @@ export function DayTabs({ counts, selected, onSelect }: Props) {
             type="button"
             data-day={idx}
             onClick={() => onSelect(idx)}
-            className={`shrink-0 px-2 py-1.5 rounded-full text-[12px] font-semibold tabular-nums transition active:scale-95 ${
+            className={`shrink-0 px-2 py-1.5 rounded-full t-body font-semibold tabular-nums transition active:scale-95 ${
               on
                 ? "bg-primary text-on-primary shadow-sm"
                 : "bg-surface-lowest text-on-surface-variant border border-outline-variant"

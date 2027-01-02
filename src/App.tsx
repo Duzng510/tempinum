@@ -202,7 +202,7 @@ export default function App() {
 
   return (
     <div className="h-full flex flex-col overflow-hidden relative bg-surface">
-      <div className="h-8 px-5 flex items-center justify-between text-[11px] font-semibold text-on-surface bg-surface shrink-0 select-none z-20">
+      <div className="h-8 px-5 flex items-center justify-between t-meta font-semibold text-on-surface bg-surface shrink-0 select-none z-20">
         <span className="tabular-nums">{clockStamp()}</span>
         <div className="flex items-center gap-1.5 text-on-surface-variant">
           {statusWifi}
@@ -215,15 +215,15 @@ export default function App() {
           <section className="h-full flex flex-col">
             <header className="px-4 pt-1.5 pb-2 flex items-center justify-between bg-surface shrink-0">
               <div>
-                <h1 className="text-[21px] font-bold tracking-tight text-on-surface leading-tight">Tempinum</h1>
-                <p className="text-[12px] font-medium text-on-surface-variant">{headerDateLine(today)}</p>
+                <h1 className="t-title font-bold text-on-surface">Tempinum</h1>
+                <p className="t-body font-medium text-on-surface-variant">{headerDateLine(today)}</p>
               </div>
               <button
                 type="button"
                 onClick={() => {
                   void syncAlarms();
                 }}
-                className="h-9 px-3 rounded-full m3-card flex items-center gap-1.5 text-[11.5px] font-semibold text-on-surface-variant active:scale-[0.96] transition"
+                className="h-9 px-3 rounded-full m3-card flex items-center gap-1.5 t-body font-semibold text-on-surface-variant active:scale-[0.96] transition"
                 title="Đồng bộ báo thức"
               >
                 <span className="w-2 h-2 rounded-full bg-success" />
@@ -236,7 +236,7 @@ export default function App() {
                 <div className="rounded-2xl p-3 bg-warning-container text-on-warning-container border border-warning/25">
                   <div className="flex items-start gap-2.5">
                     <span className="mt-0.5 shrink-0 text-warning">{Icons.alert}</span>
-                    <div className="text-[11.5px] leading-relaxed min-w-0">
+                    <div className="t-body min-w-0">
                       <div className="font-bold">Dữ liệu lịch có phần bị hỏng</div>
                       <p className="mt-0.5 opacity-90">
                         Đang hiển thị các mục còn đọc được. Dữ liệu gốc vẫn được giữ trên máy và tự
@@ -269,13 +269,13 @@ export default function App() {
                   <div className="w-11 h-11 rounded-2xl bg-primary-container text-on-primary-container mx-auto flex items-center justify-center">
                     {Icons.calendar}
                   </div>
-                  <div className="text-sm font-bold text-on-surface">Chưa có lịch cho ngày này</div>
-                  <p className="text-[12px] text-on-surface-variant">Thêm mục lịch mới hoặc chọn nhanh thời gian biểu mẫu 12 bloc.</p>
+                  <div className="t-item font-bold text-on-surface">Chưa có lịch cho ngày này</div>
+                  <p className="t-body text-on-surface-variant">Thêm mục lịch mới hoặc chọn nhanh thời gian biểu mẫu 12 bloc.</p>
                   <div className="flex items-center justify-center gap-2 pt-1">
-                    <button type="button" onClick={() => setTemplateOpen(true)} className="px-3.5 py-2 rounded-full bg-secondary-container text-on-secondary-container text-xs font-semibold">
+                    <button type="button" onClick={() => setTemplateOpen(true)} className="px-3.5 py-2 rounded-full bg-secondary-container text-on-secondary-container t-label font-semibold">
                       Mở mẫu lịch
                     </button>
-                    <button type="button" onClick={() => openItemSheet(null)} className="px-3.5 py-2 rounded-full bg-primary text-on-primary text-xs font-semibold">
+                    <button type="button" onClick={() => openItemSheet(null)} className="px-3.5 py-2 rounded-full bg-primary text-on-primary t-label font-semibold">
                       Thêm mới
                     </button>
                   </div>
@@ -374,7 +374,7 @@ export default function App() {
               <span className={`px-4 py-1 rounded-full transition-colors duration-200 flex items-center justify-center ${on ? "bg-primary-container text-on-primary-container" : ""}`}>
                 {icon}
               </span>
-              <span className="text-[11px] font-semibold">{label}</span>
+              <span className="t-meta font-semibold">{label}</span>
             </button>
           );
         })}
