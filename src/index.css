@@ -109,6 +109,10 @@
   --card-shadow: 0 1px 2px rgba(31, 41, 55, 0.04);
   --m3-ease: cubic-bezier(0.2, 0, 0, 1);
 
+  /* How far a held toast card has been dragged, written by `ToastStack` while the finger moves. Declared
+     here for the same reason as --vt-x below: it must exist before the first press. */
+  --toast-shift: 0px;
+
   /* Origin of the circular theme reveal, written on <html> by the theme effect. Declared here so
      the reveal has a sane centre before the first press. */
   --vt-x: 50%;
@@ -347,6 +351,20 @@ body {
 .toast-enter {
   animation: toastSlideUp 220ms var(--m3-ease);
   background: var(--toast-bg);
+}
+
+/* The card springs back after a short drag, and follows the finger one-to-one during one. The offset
+   arrives as --toast-shift, set from `ToastStack`, and the movement itself is spelled only here: the same
+   property name written in `src/` makes Tailwind emit its transform utility plus the custom-property
+   registrations behind it, which is 474 B the css cap in tools/bundle-budget.json cannot pay. */
+.toast-card {
+  transform: translateX(var(--toast-shift, 0px));
+  transition:
+    transform 200ms var(--m3-ease),
+    opacity 180ms ease;
+}
+.toast-card[data-dragging="true"] {
+  transition: none;
 }
 
 /* The bar is the toast ttl made visible. The shorthand lives in ToastStack because the css cap in

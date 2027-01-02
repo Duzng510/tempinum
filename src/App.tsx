@@ -8,7 +8,6 @@ import {
   MOCK_ITEMS,
   MOCK_NOTES,
   MOCK_POMODORO,
-  MOCK_TOAST,
   clockStamp,
   headerDateLine,
   localDateKey,
@@ -25,7 +24,8 @@ import { NowCard } from "./components/NowCard.tsx";
 import { PomodoroPanel, type PomoPhase } from "./components/PomodoroPanel.tsx";
 import { SettingsPanel } from "./components/SettingsPanel.tsx";
 import { TemplateSheet } from "./components/TemplateSheet.tsx";
-import { ToastStack, type Toast, type ToastTone } from "./components/ToastStack.tsx";
+import { ToastStack } from "./components/ToastStack.tsx";
+import { useToasts } from "./useToasts.ts";
 
 type TabKey = "schedule" | "notes" | "pomodoro" | "settings";
 
@@ -45,7 +45,7 @@ export default function App() {
   const [group, setGroup] = useState<string | null>(null);
   const [items, setItems] = useState<Item[]>(() => MOCK_ITEMS.map((i) => ({ ...i })));
   const [notes, setNotes] = useState<Note[]>(() => MOCK_NOTES.map((n) => ({ ...n })));
-  const [toasts, setToasts] = useState<Toast[]>([]);
+  const stack = useToasts();
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [itemSheetOpen, setItemSheetOpen] = useState(false);
   const [templateOpen, setTemplateOpen] = useState(false);
@@ -69,12 +69,6 @@ export default function App() {
     return slot;
   };
 
-  function push(lines: string | string[], tone: ToastTone = "info") {
-    const id = `t-${Math.random().toString(36).slice(2, 7)}`;
-    const arr = Array.isArray(lines) ? lines : [lines];
-    setToasts((list) => [...list, { id, lines: arr, tone }].slice(-MOCK_TOAST.max));
-    setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), MOCK_TOAST.ttlMs);
-  }
 
   const visibleItems = useMemo(() => {
     if (MOCK_DATA_MODE === "empty") return [];
@@ -161,11 +155,11 @@ export default function App() {
   function saveItem(draft: ItemDraft) {
     if (editingItemId) {
       setItems((list) => list.map((i) => (i.id === editingItemId ? { ...i, ...draft } : i)));
-      push("Đã cập nhật mục lịch.", "success");
+      stack.push("Đã cập nhật mục lịch.", "success");
     } else {
       const slot = nextSlot();
       setItems((list) => [...list, { id: `it-${Date.now()}`, slotNumber: slot, ...draft }]);
-      push(`Đã thêm mục mới (slot #${slot}).`, "success");
+      stack.push(`Đã thêm mục mới (slot #${slot}).`, "success");
     }
     setItemSheetOpen(false);
   }
@@ -195,17 +189,17 @@ export default function App() {
     }
     setItems((list) => [...list, ...added]);
     setTemplateOpen(false);
-    push(`Đã nối thêm ${blocks.length} bloc (${alerts} báo thức), giữ nguyên slot cũ.`, "success");
+    stack.push(`Đã nối thêm ${blocks.length} bloc (${alerts} báo thức), giữ nguyên slot cũ.`, "success");
   }
 
   function saveNote(draft: NoteDraft, id: string | null) {
     const now = Date.now();
     if (id) {
       setNotes((list) => list.map((n) => (n.id === id ? { ...n, ...draft, updatedAt: now } : n)));
-      push("Đã cập nhật ghi chú.", "success");
+      stack.push("Đã cập nhật ghi chú.", "success");
     } else {
       setNotes((list) => [{ id: `n-${now}`, text: draft.text, createdAt: now, updatedAt: now, pinned: draft.pinned }, ...list]);
-      push("Đã thêm ghi chú.", "success");
+      stack.push("Đã thêm ghi chú.", "success");
     }
   }
 
@@ -234,7 +228,7 @@ export default function App() {
               </div>
               <button
                 type="button"
-                onClick={() => push("Đã đồng bộ bằng diff: lịch nhắc đang khớp.")}
+                onClick={() => stack.push("Đã đồng bộ bằng diff: lịch nhắc đang khớp.")}
                 className="h-9 px-3 rounded-full m3-card flex items-center gap-1.5 text-[11.5px] font-semibold text-on-surface-variant active:scale-[0.96] transition"
                 title="Đồng bộ báo thức"
               >
@@ -303,7 +297,7 @@ export default function App() {
                         const target = items.find((x) => x.id === id);
                         if (!target) return;
                         setItems((list) => list.map((x) => (x.id === id ? { ...x, enabled: !x.enabled } : x)));
-                        push(`Đã ${target.enabled ? "tắt" : "bật"} báo thức: ${target.title}`, target.enabled ? "info" : "success");
+                        stack.push(`Đã ${target.enabled ? "tắt" : "bật"} báo thức: ${target.title}`, target.enabled ? "info" : "success");
                       }}
                       onOpen={openItemSheet}
                     />
@@ -330,7 +324,7 @@ export default function App() {
             onTogglePin={(id) => setNotes((list) => list.map((n) => (n.id === id ? { ...n, pinned: !n.pinned } : n)))}
             onDelete={(id) => {
               setNotes((list) => list.filter((n) => n.id !== id));
-              push("Đã xoá ghi chú.");
+              stack.push("Đã xoá ghi chú.");
             }}
           />
         )}
@@ -369,14 +363,14 @@ export default function App() {
               setThemePref(pref);
             }}
             onOpenTemplates={() => setTemplateOpen(true)}
-            onTestAlarm={() => push(`Đã hẹn thông báo thử (ID 999) sau 5 giây.`)}
-            onSyncAlarms={() => push("Đồng bộ lại báo thức bằng diff thành công.", "success")}
-            onMockImport={() => push("Nhập JSON: khôi phục lịch & ghi chú, giữ nguyên thống kê Pomodoro trên máy.", "warning")}
-            onCopyExport={() => push("Đã sao chép JSON v4 vào khay nhớ tạm.", "success")}
+            onTestAlarm={() => stack.push(`Đã hẹn thông báo thử (ID 999) sau 5 giây.`)}
+            onSyncAlarms={() => stack.push("Đồng bộ lại báo thức bằng diff thành công.", "success")}
+            onMockImport={() => stack.push("Nhập JSON: khôi phục lịch & ghi chú, giữ nguyên thống kê Pomodoro trên máy.", "warning")}
+            onCopyExport={() => stack.push("Đã sao chép JSON v4 vào khay nhớ tạm.", "success")}
           />
         )}
 
-        <ToastStack toasts={toasts} onDismiss={(id) => setToasts((list) => list.filter((t) => t.id !== id))} />
+        <ToastStack stack={stack} />
       </main>
 
       <nav className="h-[68px] px-1.5 border-t border-outline-variant flex items-center justify-around shrink-0 z-20 select-none bg-nav" aria-label="Điều hướng chính">
@@ -413,7 +407,7 @@ export default function App() {
         onDelete={() => {
           setItems((list) => list.filter((i) => i.id !== editingItemId));
           setItemSheetOpen(false);
-          push("Đã xoá mục lịch.");
+          stack.push("Đã xoá mục lịch.");
         }}
       />
 
