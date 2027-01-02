@@ -44,7 +44,7 @@ Copyable without reading `src/`. Types live in `src/types.ts`; the three item li
 | Field | Type | Rule |
 | --- | --- | --- |
 | `id` | string | unique |
-| `slotNumber` | integer | 0-50, unique — seeds notification IDs |
+| `slotNumber` | integer | 0-49, unique — seeds notification IDs |
 | `title` | string | <= 120 characters |
 | `daysOfWeek` | integer[] | 0 = Sunday ... 6 = Saturday |
 | `startTime` | string | `HH:MM` (24h) |
@@ -63,7 +63,7 @@ Limits declared once in `src/store.ts`: title 120, note 500, group 24.
 
 Reserved IDs: `999` = test button, `950` = pomodoro. Neither reserved ID may be produced by the slot formula.
 
-The formula cannot collide for `0 <= weekday <= 6` and `slotNumber >= 0` — validation happens in the input parser, the arithmetic is not patched. Max slot count: **50** (owner, 2027-01-02) — a row past it is re-assigned like a missing one. Alerts per day: not decided yet (owner), so no daily-count limit is coded.
+The formula cannot collide for `0 <= weekday <= 6` and `slotNumber >= 0` — validation happens in the input parser, the arithmetic is not patched. The schedule holds at most **50 rows** (owner, 2027-01-02); numbered from 0, that is `slotNumber` **0-49**, declared as `MAX_ITEMS` and `MAX_SLOT_NUMBER = MAX_ITEMS - 1` in `src/store.ts`. A row outside 0-49 is re-assigned like a missing one, never dropped. Alerts per day: **100** (`MAX_ALARMS_PER_DAY` in `src/store.ts`, 50 rows x at most two bells each) — a single constant, chosen to stay clear of Android's concurrent-alarm ceiling and re-tuned on a real device if it disagrees.
 
 ### Migration v1 -> v2
 

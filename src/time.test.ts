@@ -45,16 +45,19 @@ describe("dayRangeLabel", () => {
     expect(dayRangeLabel([5, 6, 0])).toBe("T6–CN");
     expect(dayRangeLabel([6, 0])).toBe("T7–CN");
     expect(dayRangeLabel([4, 5, 6, 0])).toBe("T5–CN");
+    expect(dayRangeLabel([5, 6, 0, 1])).toBe("T6–T2");
   });
 
   it("keeps a gap as a separate run", () => {
     expect(dayRangeLabel([1, 3])).toBe("T2, T4");
     expect(dayRangeLabel([0, 2, 4, 6])).toBe("CN, T3, T5, T7");
+    expect(dayRangeLabel([5, 6, 0, 1, 3])).toBe("CN–T2, T4, T6–T7");
   });
 
   it("is not confused by duplicate or unordered input", () => {
     expect(dayRangeLabel([3, 1, 2, 1])).toBe("T2–T4");
     expect(dayRangeLabel([5, 0, 6])).toBe("T6–CN");
+    expect(dayRangeLabel([0, 6])).toBe("T7–CN");
   });
 });
 
