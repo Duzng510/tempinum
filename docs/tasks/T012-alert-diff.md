@@ -85,6 +85,9 @@ M09/M11/M12 now go red on.
 
 - `npm run test` → **13 files / 228 tests** green (was 12 / 206 — this row adds one file and 22 tests).
 - `npm run typecheck` → exit 0.
+- `bash tools/verify.sh`, run after both commits with a clean tree → `GATE: PASS (10 pass, 0 skip)`, exit
+  0, 159 tracked files, bundle unchanged at fonts 101528 · css 34211 · js 283062 · total 423610 raw B —
+  the same four numbers T011 measured, which is the proof nothing imports this module yet.
 - The fully booked week the spec asks T012 to reconcile: `planAlerts` over 50 rows on all seven days with
   a reminder each is **700 entries, 700 distinct ids**, and `diffAlerts(plan, []).pendingAfter` reports the
   same 700. `MAX_ALARMS_PER_DAY × 7` is the same number from the other side, so the per-day ceiling and
