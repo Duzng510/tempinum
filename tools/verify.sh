@@ -216,7 +216,7 @@ if should_measure "token law" T004; then check_tokens; fi
 # no other text size, a form never hands validation to the browser engine, and the tonal ladder is strictly
 # monotonic in both themes with the elevation direction inverted between them.
 check_scale() {
-  local problems="" roles role_problems stray lead track forms ladder
+  local problems="" roles role_problems declared used_names stray stray_roles lead track forms ladder
 
   roles=$(awk '
     function flush() {
@@ -238,7 +238,16 @@ check_scale() {
   fi
   problems+="$(printf '%s\n' "$roles" | tail -n +2)"
 
-  stray=$(grep -rnoE '\btext-(\[[0-9.]+(px|rem|em|%)\]|xs|sm|base|lg|xl|[2-9]xl)\b' src --include='*.tsx' index.html 2>/dev/null)
+  # Usage side of the same name list: a role the components spell wrongly (or one that gets renamed in the
+  # stylesheet) still counts as one of the eight, so only the use side can see it. The token must start a
+  # class attribute or follow a space — a bare \b also reads the `t-lg` inside `rounded-t-lg` as a role.
+  declared=$(grep -oE '^\.t-[a-z]+' src/index.css 2>/dev/null | sed 's/^\.//' | sort -u)
+  used_names=$(grep -rhoE '(^|[ "'"'"'`])t-[a-z]+\b' src --include='*.tsx' index.html 2>/dev/null |
+    tr -d ' "'"'"'`' | sort -u)
+  stray_roles=$(comm -23 <(printf '%s\n' "$used_names") <(printf '%s\n' "$declared") | grep .)
+  [[ -n $stray_roles ]] && problems+="$(printf '%s\n' "$stray_roles" | sed 's/^/role used but not declared: /')"
+
+  stray=$(grep -rnoE '\btext-(xs|sm|base|lg|xl|[2-9]xl)\b|\btext-\[[0-9.]+(px|rem|em|%)\]' src --include='*.tsx' index.html 2>/dev/null)
   [[ -n $stray ]] && problems+="text outside the type roles:
 $stray"$'\n'
 
@@ -274,12 +283,11 @@ $forms"$'\n'
     /^[ \t]*\}/ { region = "" }
     region != "" && match($0, /--[A-Za-z0-9-]+[ \t]*:[ \t]*#[0-9a-fA-F]{6}/) {
       pair = substr($0, RSTART, RLENGTH)
-      key = pair; sub(/:.*/, "", key); gsub(/[- \t]/, "", key)
-      val = pair; sub(/^.*#[ \t]*/, "", val)
+      key = pair; sub(/[ \t]*:.*/, "", key); sub(/^--/, "", key)
+      val = pair; sub(/^.*#/, "", val)
       hexes[region, key] = val
     }
     END {
-      for (r of hexes) {}
       for (t = 1; t <= 2; t++) {
         theme = (t == 1) ? "light" : "dark"
         prev = -1

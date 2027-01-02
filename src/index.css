@@ -366,6 +366,9 @@ body {
   background: var(--md-outline);
 }
 
+/* A closed sheet is invisible but still in the accessibility tree — opacity 0 hides it from eyes only — so
+   every sheet also carries aria-hidden and inert while closed, or a screen reader reads its form fields and
+   Tab walks into a panel nobody can see. */
 .sheet-backdrop {
   opacity: 0;
   pointer-events: none;
@@ -427,6 +430,19 @@ body {
 
 .pomo-ring {
   transition: stroke-dashoffset 450ms var(--m3-ease), stroke 250ms var(--m3-ease);
+}
+
+/* App.tsx skips the theme reveal when the owner asked for reduced motion, but the sheet, the chip marker and
+   the toast spring are plain transitions this file declares, so the preference is answered here too. The
+   countdown bar is deliberately not silenced: its animation is the toast's time left made visible, and
+   freezing it would hide information rather than movement. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
+  .toast-enter {
+    animation: none;
+  }
 }
 
 /* The 8 group colours, hex-for-hex from the prototype's SLOT_COLORS. A class per slot so a

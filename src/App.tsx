@@ -6,6 +6,7 @@ import { createNote, readNotes, reviseNote, sortNotes, togglePin, writeNotes } f
 import { readStats, statsForExport } from "./pomodoro.ts";
 import { SAMPLE_ITEMS, applyTemplate } from "./templates.ts";
 import { alertsOnDevice, armTestAlert, syncScheduleAlerts, TEST_ALERT_DELAY_SECONDS, type AlertSyncReport } from "./notifications.ts";
+import { readThemePref, resolveTheme, writeThemePref } from "./appearance.ts";
 import { usePomodoro } from "./usePomodoro.ts";
 import { DayTabs } from "./components/DayTabs.tsx";
 import { GroupChips } from "./components/GroupChips.tsx";
@@ -45,9 +46,14 @@ function loadItems(): ItemsRead {
 }
 
 export default function App() {
-  const today = new Date();
+  /* The header date line and the now-card minutes are read from this Date, so the screen has to be told
+     when the minute changes: nothing else wakes it. */
+  const [today, setToday] = useState(() => new Date());
   const [tab, setTab] = useState<TabKey>("schedule");
-  const [themePref, setThemePref] = useState<ThemePreference>("light");
+  const [themePref, setThemePref] = useState<ThemePreference>(() => readThemePref(localStorage));
+  const [systemDark, setSystemDark] = useState(
+    () => window.matchMedia("(prefers-color-scheme: dark)").matches,
+  );
   const [themeOrigin, setThemeOrigin] = useState({ x: 0, y: 0 });
   const [day, setDay] = useState(today.getDay());
   const [group, setGroup] = useState<string | null>(null);
@@ -63,6 +69,37 @@ export default function App() {
   const [templateOpen, setTemplateOpen] = useState(false);
   const [templateKey, setTemplateKey] = useState<TemplateKey>("student");
   const pomo = usePomodoro(localStorage);
+
+  /* Armed to the next minute boundary instead of polling, so the clock cannot drift a second behind the
+     wall it is meant to show. A hidden tab gets its timers throttled, so coming back to the foreground
+     re-measures at once rather than waiting for whatever the browser decided to fire. */
+  useEffect(() => {
+    let timer = 0;
+    const arm = () => {
+      timer = window.setTimeout(() => {
+        setToday(new Date());
+        arm();
+      }, 60_000 - (Date.now() % 60_000));
+    };
+    arm();
+    const resync = () => {
+      if (document.visibilityState === "visible") setToday(new Date());
+    };
+    document.addEventListener("visibilitychange", resync);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", resync);
+    };
+  }, []);
+
+  /* Only an "auto" device follows the system, and it has to notice mid-session: the WebView keeps the page
+     alive while the OS moves between its own light and dark schedules. */
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const nextSlot = () => lowestFree(new Set(items.map((i) => i.slotNumber)));
 
@@ -107,15 +144,16 @@ export default function App() {
 
   useEffect(() => {
     const root = document.documentElement;
+    const paint = resolveTheme(themePref, systemDark);
     root.style.setProperty("--vt-x", `${themeOrigin.x}px`);
     root.style.setProperty("--vt-y", `${themeOrigin.y}px`);
     const animatable = document as Document & { startViewTransition?: (cb: () => void) => unknown };
     if (!animatable.startViewTransition || prefersReducedMotion()) {
-      root.setAttribute("data-theme", themePref);
+      root.setAttribute("data-theme", paint);
       return;
     }
-    animatable.startViewTransition(() => root.setAttribute("data-theme", themePref));
-  }, [themePref, themeOrigin]);
+    animatable.startViewTransition(() => root.setAttribute("data-theme", paint));
+  }, [themePref, themeOrigin, systemDark]);
 
   /* The sync answers with what moved, so the sentence the reader gets is counted from the diff rather than
      written ahead of it. A device that holds the schedule already is told exactly that, and a refusal is
@@ -343,6 +381,9 @@ export default function App() {
             exportPreview={exportPreview}
             dev={DEV_INFO}
             onTheme={(pref, origin) => {
+              /* A press is the only thing that gets remembered: boot reads the key without writing one, so
+                 a device nobody configured keeps no theme stored and still follows the system. */
+              writeThemePref(localStorage, pref);
               setThemeOrigin(origin);
               setThemePref(pref);
             }}

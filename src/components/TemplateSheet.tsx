@@ -23,7 +23,11 @@ export function TemplateSheet({ open, templateKey, onKey, onClose, onApply }: Pr
   const parts = placeBlocs(TEMPLATES[templateKey]).filter((p) => p.rows.length > 0);
 
   return (
-    <div className={`sheet-backdrop fixed inset-0 z-40 bg-black/40 flex flex-col justify-end ${open ? "open" : ""}`}>
+    <div
+      className={`sheet-backdrop fixed inset-0 z-40 bg-black/40 flex flex-col justify-end ${open ? "open" : ""}`}
+      aria-hidden={!open}
+      inert={!open}
+    >
       <div className="sheet-panel rounded-t-[28px] max-h-[88%] flex flex-col border-t border-outline-variant shadow-2xl">
         <div className="pt-2.5 pb-1 flex justify-center shrink-0">
           <div className="w-9 h-1 rounded-full bg-surface-highest" />

@@ -124,7 +124,11 @@ export function SettingsPanel({ themePref, exportPreview, dev, onTheme, onOpenTe
         </div>
       </div>
 
-      <div className={`sheet-backdrop fixed inset-0 z-40 bg-black/40 flex flex-col justify-end ${sheetOpen ? "open" : ""}`}>
+      <div
+        className={`sheet-backdrop fixed inset-0 z-40 bg-black/40 flex flex-col justify-end ${sheetOpen ? "open" : ""}`}
+        aria-hidden={!sheetOpen}
+        inert={!sheetOpen}
+      >
         <div className="sheet-panel rounded-t-[28px] max-h-[82%] flex flex-col border-t border-outline-variant shadow-2xl">
           <div className="pt-2.5 pb-1 flex justify-center shrink-0">
             <div className="w-9 h-1 rounded-full bg-surface-highest" />

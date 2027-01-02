@@ -99,7 +99,7 @@ export function NotesPanel({ notes, corruptKey, dev, onSave, onTogglePin, onDele
         )}
         {visible.length === 0 ? (
           <div className="rounded-2xl p-6 text-center bg-surface-low border border-dashed border-outline t-label text-on-surface-variant">
-            Không tìm thấy ghi chú phù hợp.
+            {q ? "Không tìm thấy ghi chú phù hợp." : "Chưa có ghi chú nào. Bấm “Ghi chú mới” để thêm."}
           </div>
         ) : (
           visible.map((n) => (
@@ -127,7 +127,11 @@ export function NotesPanel({ notes, corruptKey, dev, onSave, onTogglePin, onDele
         )}
       </div>
 
-      <div className={`sheet-backdrop fixed inset-0 z-40 bg-black/40 flex flex-col justify-end ${sheetOpen ? "open" : ""}`}>
+      <div
+        className={`sheet-backdrop fixed inset-0 z-40 bg-black/40 flex flex-col justify-end ${sheetOpen ? "open" : ""}`}
+        aria-hidden={!sheetOpen}
+        inert={!sheetOpen}
+      >
         <div className="sheet-panel rounded-t-[28px] max-h-[75%] flex flex-col border-t border-outline-variant shadow-2xl">
           <div className="pt-2.5 pb-1 flex justify-center shrink-0">
             <div className="w-9 h-1 rounded-full bg-surface-highest" />
