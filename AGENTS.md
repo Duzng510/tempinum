@@ -33,7 +33,7 @@ Vite + React 19 + TypeScript 7 (no compiler API, no tsserver), Tailwind CSS v4, 
 - `tools/` — `.mjs` helper scripts, `tools/verify.sh` (the single gate; reports only, never modifies the tree) and `tools/bundle-budget.json` (the bundle caps the gate scores `dist/` against; owner-owned under L24-lite).
 - `.github/workflows/` — `gate.yml` (required check `verify`) and `build-apk.yml` (post-merge APK build).
 - `android/`, `capacitor.config.ts` — committed Android shell (from T011).
-- Dependencies: `src/components/*` may import from `src/*`; `src/*` modules never import components. `tools/verify.sh` reads tracked files and the git index only.
+- Dependencies: `src/components/*` may import from `src/*.ts`; `src/*.ts` modules never import components (`src/*.test.ts` imports the module under test). `src/App.tsx` is the composition root and the only file outside `src/components/` that imports components — T015 splits it into screens. `tools/verify.sh` reads tracked files and the git index only.
 
 ## Commands
 

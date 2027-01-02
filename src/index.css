@@ -96,6 +96,64 @@
   --md-success: #1E7E52;
   --md-success-container: #E3F6EC;
   --md-on-success-container: #114E32;
+
+  /* The prototype's non-`--md-*` set. The phone bezel is not here: the app IS the device
+     screen, the bezel was prototype inspection chrome for a desktop browser. */
+  --bg-outer: #EBF0F6;
+  --card-bg: #FFFFFF;
+  --nav-bg: #FFFFFF;
+  --sheet-bg: #FFFFFF;
+  --toast-bg: #FFFFFF;
+  --now-card-bg: linear-gradient(135deg, #E3F0FD 0%, #FFFFFF 100%);
+  --now-card-border: #C5DEF8;
+  --card-shadow: 0 1px 2px rgba(31, 41, 55, 0.04);
+  --m3-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Origin of the circular theme reveal, written on <html> by the theme effect. Declared here so
+     the reveal has a sane centre before the first press. */
+  --vt-x: 50%;
+  --vt-y: 50%;
+
+  /* Tailwind v4 builds `bg-*` / `text-*` / `border-*` only from the `--color-*` namespace, so the
+     ladder is aliased here rather than re-declared. An alias resolves at use time, which is what
+     lets the single `[data-theme="dark"]` block above flip every utility with no dark variant. */
+  --color-surface: var(--md-surface);
+  --color-surface-lowest: var(--md-surface-lowest);
+  --color-surface-low: var(--md-surface-low);
+  --color-surface-container: var(--md-surface-container);
+  --color-surface-high: var(--md-surface-high);
+  --color-surface-highest: var(--md-surface-highest);
+  --color-outline: var(--md-outline);
+  --color-outline-variant: var(--md-outline-variant);
+  --color-on-surface: var(--md-on-surface);
+  --color-on-surface-variant: var(--md-on-surface-variant);
+  --color-on-surface-disabled: var(--md-on-surface-disabled);
+  --color-primary: var(--md-primary);
+  --color-on-primary: var(--md-on-primary);
+  --color-primary-container: var(--md-primary-container);
+  --color-on-primary-container: var(--md-on-primary-container);
+  --color-secondary: var(--md-secondary);
+  --color-on-secondary: var(--md-on-secondary);
+  --color-secondary-container: var(--md-secondary-container);
+  --color-on-secondary-container: var(--md-on-secondary-container);
+  --color-tertiary: var(--md-tertiary);
+  --color-on-tertiary: var(--md-on-tertiary);
+  --color-tertiary-container: var(--md-tertiary-container);
+  --color-on-tertiary-container: var(--md-on-tertiary-container);
+  --color-error: var(--md-error);
+  --color-error-container: var(--md-error-container);
+  --color-on-error-container: var(--md-on-error-container);
+  --color-warning: var(--md-warning);
+  --color-warning-container: var(--md-warning-container);
+  --color-on-warning-container: var(--md-on-warning-container);
+  --color-success: var(--md-success);
+  --color-success-container: var(--md-success-container);
+  --color-on-success-container: var(--md-on-success-container);
+  --color-outer: var(--bg-outer);
+  --color-card: var(--card-bg);
+  --color-nav: var(--nav-bg);
+  --color-sheet: var(--sheet-bg);
+  --color-toast: var(--toast-bg);
 }
 
 [data-theme="light"] {
@@ -139,4 +197,225 @@
   --md-success: #7CE0AE;
   --md-success-container: #1E4B39;
   --md-on-success-container: #D6FBE6;
+
+  --bg-outer: #161B24;
+  --card-bg: #262D3B;
+  --nav-bg: #2D3646;
+  --sheet-bg: #354052;
+  --toast-bg: #354052;
+  --now-card-bg: #263B59;
+  --now-card-border: #3B6294;
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
+
+/* The theme swap expands from the toggle that was pressed, so the default cross-fade is switched
+   off and only the clip reveal runs. Pseudo-elements cannot be reached from a script, which is why
+   the click origin travels as --vt-x/--vt-y written on <html> by the theme effect. A reduced-motion
+   preference is honoured in App.tsx, where it skips the transition instead of costing a media block:
+   the css cap in tools/bundle-budget.json has no room to spare. */
+@keyframes themeReveal {
+  from {
+    clip-path: circle(0% at var(--vt-x) var(--vt-y));
+  }
+  to {
+    clip-path: circle(150% at var(--vt-x) var(--vt-y));
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: themeReveal 420ms var(--m3-ease) forwards;
+}
+
+/* The prototype's component layer. These rules are the only place a colour literal or a
+   `var(--*)` reference may appear: the token law reads `.tsx` for hex and `src/` for uses. */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: var(--font-sans);
+  background: var(--bg-outer);
+  color: var(--md-on-surface);
+  transition: background-color 220ms var(--m3-ease), color 220ms var(--m3-ease);
+}
+
+#root {
+  height: 100%;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.app-scroll::-webkit-scrollbar {
+  width: 3px;
+}
+.app-scroll::-webkit-scrollbar-thumb {
+  background: var(--md-outline-variant);
+  border-radius: 999px;
+}
+
+.m3-card {
+  background: var(--card-bg);
+  border: 1px solid var(--md-outline-variant);
+  box-shadow: var(--card-shadow);
+  transition: background-color 200ms var(--m3-ease), border-color 200ms var(--m3-ease),
+    transform 160ms var(--m3-ease);
+}
+.now-card {
+  background: var(--now-card-bg);
+  border: 1px solid var(--now-card-border);
+  transition: background 220ms var(--m3-ease), border-color 220ms var(--m3-ease);
+}
+
+.m3-switch {
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  position: relative;
+  flex-shrink: 0;
+  transition: background-color 180ms var(--m3-ease), border-color 180ms var(--m3-ease);
+}
+.m3-switch-on {
+  background: var(--md-primary);
+  border: 1.5px solid var(--md-primary);
+}
+.m3-switch-off {
+  background: var(--md-surface-container);
+  border: 1.5px solid var(--md-outline);
+}
+.m3-switch-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  transition: left 180ms var(--m3-ease), background-color 180ms var(--m3-ease),
+    width 160ms var(--m3-ease), height 160ms var(--m3-ease);
+}
+.m3-switch-on .m3-switch-thumb {
+  left: 21px;
+  background: var(--md-on-primary);
+}
+.m3-switch-off .m3-switch-thumb {
+  left: 3px;
+  width: 13px;
+  height: 13px;
+  background: var(--md-outline);
+}
+
+.sheet-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms var(--m3-ease);
+}
+.sheet-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sheet-panel {
+  background: var(--sheet-bg);
+  transform: translateY(104%);
+  transition: transform 280ms var(--m3-ease);
+}
+.sheet-backdrop.open .sheet-panel {
+  transform: translateY(0);
+}
+
+@keyframes toastSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.toast-enter {
+  animation: toastSlideUp 220ms var(--m3-ease);
+  background: var(--toast-bg);
+}
+
+/* The bar is the toast ttl made visible. The shorthand lives in ToastStack because the css cap in
+   tools/bundle-budget.json has no room for a class rule here; the duration is the same constant
+   that schedules the dismissal, so the picture and the timeout cannot drift apart. */
+@keyframes toastCountdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.pomo-ring {
+  transition: stroke-dashoffset 450ms var(--m3-ease), stroke 250ms var(--m3-ease);
+}
+
+/* Every screen here is still fed by the mock adapter, and the label has to survive the sheets
+   sliding over the content, so it sits above the sheet z-order instead of inside a header. */
+.mock-flag {
+  position: fixed;
+  top: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  pointer-events: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: var(--md-warning-container);
+  color: var(--md-on-warning-container);
+}
+
+/* The 8 group colours, hex-for-hex from the prototype's SLOT_COLORS. A class per slot so a
+   component only ever builds a class name: a token name assembled at runtime would read to the
+   token law as an undeclared custom property. */
+.slot-0 { background: #E8F1FE; color: #1B4EA3; border-color: #BFDBFE; }
+.slot-1 { background: #E2F7F4; color: #0E6058; border-color: #99E6DC; }
+.slot-2 { background: #E4F6EC; color: #165B3D; border-color: #A7DFC0; }
+.slot-3 { background: #FEF4DC; color: #7D4D06; border-color: #F8D88E; }
+.slot-4 { background: #FDECEB; color: #8C2D27; border-color: #F8BDB8; }
+.slot-5 { background: #EFEBFB; color: #44348F; border-color: #CCC2F8; }
+.slot-6 { background: #FCECF4; color: #7B2450; border-color: #F4BCD7; }
+.slot-7 { background: #EDF1F5; color: #334155; border-color: #CBD5E1; }
+.slot-0-dot { background: #3B82F6; }
+.slot-1-dot { background: #14B8A6; }
+.slot-2-dot { background: #22A06B; }
+.slot-3-dot { background: #E09619; }
+.slot-4-dot { background: #E56B62; }
+.slot-5-dot { background: #7E6AE6; }
+.slot-6-dot { background: #D15B96; }
+.slot-7-dot { background: #64748B; }
+
+[data-theme="dark"] .slot-0 { background: #263F5F; color: #D4E9FF; border-color: #3B6294; }
+[data-theme="dark"] .slot-1 { background: #1F4745; color: #CCF8F3; border-color: #316D69; }
+[data-theme="dark"] .slot-2 { background: #214836; color: #D1F7E4; border-color: #346E53; }
+[data-theme="dark"] .slot-3 { background: #4F3F1D; color: #FDEFC8; border-color: #7A622D; }
+[data-theme="dark"] .slot-4 { background: #542C2A; color: #FFE0DD; border-color: #824441; }
+[data-theme="dark"] .slot-5 { background: #37305C; color: #E6E0FF; border-color: #554A8F; }
+[data-theme="dark"] .slot-6 { background: #4F2A3E; color: #FCDCEB; border-color: #7A4160; }
+[data-theme="dark"] .slot-7 { background: #343F4F; color: #E2EBF5; border-color: #4E5F75; }
+[data-theme="dark"] .slot-0-dot { background: #7CC0FF; }
+[data-theme="dark"] .slot-1-dot { background: #5EE0D2; }
+[data-theme="dark"] .slot-2-dot { background: #6DD9A4; }
+[data-theme="dark"] .slot-3-dot { background: #F7C663; }
+[data-theme="dark"] .slot-4-dot { background: #FF9A92; }
+[data-theme="dark"] .slot-5-dot { background: #B3A4FF; }
+[data-theme="dark"] .slot-6-dot { background: #F092C1; }
+[data-theme="dark"] .slot-7-dot { background: #A6B6CC; }
