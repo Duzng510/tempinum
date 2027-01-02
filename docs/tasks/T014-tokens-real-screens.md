@@ -6,7 +6,9 @@ Registry row: `docs/TASKS.md` → **T014**. Branch `feat/t014-tokens-real-screen
 T004 delivered the tokens and T005 cloned the screens, but the screens were built by copying a prototype
 that had accumulated text sizes by accident. This row answers the acceptance question: after nine rows of
 real wiring, does every screen still speak the one scale, and does the tonal ladder still run the right way
-in both themes? It re-checks; it does not redesign. Four of the six things below are now machine-scored.
+in both themes? It re-checks; it does not redesign. Every clause of the acceptance line is now
+machine-scored by one gate step; the row's other work — theme persistence, the closed-sheet accessibility
+guard, reduced motion, the two Notes sentences — is verified in a browser, and one part of it is not.
 
 ## The law this row exists for
 
@@ -46,7 +48,7 @@ row title and regular under it.
 | File | Change |
 | --- | --- |
 | `src/index.css` | the eight role rules; a `prefers-reduced-motion` block; a comment naming why a closed sheet needs more than `opacity: 0` |
-| 12 files under `src/` | **109 text sites** moved onto the roles: 92 pixel-identically, 17 by at most one pixel (approved by the owner, 2027-01-02) |
+| 11 files under `src/` (`App.tsx` + ten components) | **109 text sites** moved onto the roles — 92 land pixel-identically, the rest by at most one pixel; the owner approved the 17 shifted sites (2027-01-02) |
 | `tools/verify.sh` | the `scale and ladder` step, added to `CHECKS` and owned by this row |
 | `src/appearance.ts` | new, 22 lines — `readThemePref`, `writeThemePref`, `resolveTheme` |
 | `src/appearance.test.ts` | new, 6 tests |
