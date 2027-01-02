@@ -130,7 +130,9 @@ decide:
 1. **The whole file has never run against Android.** No SDK, no JDK 21 and no device here, so
    `assembleDebug`, the merged manifest, the channel appearing in the system settings, the permission grant,
    a bell surviving Doze and 700 pending alarms in one app are all still device facts. The first push to
-   `main` is the first real run of `build-apk.yml`.
+   `main` did run `build-apk.yml` and it went **red**: the platform package id this row derived does not
+   exist in the SDK repository (API 37 ships as minor packages), so the fix and its proof are recorded in
+   `docs/SPEC.md` §9 and landed on the next branch.
 2. **`getPending()` on a device.** The field list is read from the plugin's TypeScript and its Android
    implementation; what the plugin actually returns for a bell armed with `on` — including whether `hour` and
    `minute` come back or the entry arrives time-blind — is measured on a phone. The `-1` pair is the guard for
