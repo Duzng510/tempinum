@@ -31,6 +31,25 @@ export interface PomodoroStats {
   days: Record<string, PomodoroDay>;
 }
 
+export type PomodoroPhase = "focus" | "short" | "long";
+
+/** One arm of the timer, measured on the wall clock so it stays correct while the app is closed.
+    `completedFocus` is how many focus sessions had finished before this one, which is what decides
+    whether the break that follows is the long one. */
+export interface RunningSession {
+  phase: PomodoroPhase;
+  minutes: number;
+  startedAt: number;
+  endsAt: number;
+  completedFocus: number;
+}
+
+/** What lives under `tempinum:v1:pomodoro`. The session is device-local: an export carries the history
+    and never the running session. */
+export interface StoredPomodoro extends PomodoroStats {
+  session?: RunningSession | null;
+}
+
 export interface ExportFile {
   app: "tempinum";
   version: 4;
