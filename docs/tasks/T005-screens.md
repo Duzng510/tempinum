@@ -133,6 +133,50 @@ Same `#root` pin at 390×844, same `npm run preview`, every state reached by cli
   so no day shifted on its way through the contract;
 - opened off the FAB with today (Saturday) selected, the picker highlights `T7` in both themes.
 
+## The owner's third pass (2027-01-02): the group row wraps instead of panning
+
+Reported from a screenshot: with five groups on screen the row ended at a chip cut by the frame —
+`Tất cả · 7 · Sức khỏe · 1 · Học tập · 2 · Dự…`. The day strip could be repaired by density because a
+week always has seven days; a schedule has as many groups as its owner types, so no padding value makes
+that row fit. It wraps now.
+
+| Thing | After the second pass | After this pass |
+| --- | --- | --- |
+| gate | `PASS (9 pass, 1 skip)` | `PASS (9 pass, 1 skip)` |
+| css in `dist/` | 34,809 B · 191 B headroom | **34,626 B · 374 B headroom** |
+| js in `dist/` | 273,418 B | 273,385 B against 305,000 |
+| total | 414,564 B | 414,348 B against 450,000 |
+| declared tokens | 81 | 81 |
+| gzip css (information only) | 7,806 B | 7,748 B |
+| group row, busiest day | 519 px in 355 px, 164 px hidden | **355/355 px, two lines, none hidden** |
+| baseline | 22 PNG, 1,339,103 B | 22 PNG, 1,342,909 B |
+
+- **`flex-wrap` replaces the scroller.** `overflow-x-auto no-scrollbar edge-fade-x` left the container
+  and `px-3 → px-2` narrowed the chips. The row is 32 px tall while one line holds the groups and 64 px
+  when it wraps: a five-group day spends one extra line of vertical space to stop hiding a chip that
+  only a pan would reveal.
+- **`.edge-fade-x` is deleted from `src/index.css`.** `DayTabs` dropped the mask in the second pass and
+  `GroupChips` was its last user, so the rule was dead in `src/` while still shipping in every build.
+  The pinned prototype is the only file that still names it. A hand-written component rule costs bytes
+  whether or not a class uses it, unlike a utility.
+- **Net 183 B back to the cap** (34,809 → 34,626): the deleted rule and the dropped `overflow-x-auto`
+  outweigh the added `flex-wrap`. No per-rule split is claimed — the build is the only honest ledger.
+
+## Browser verification of the third pass
+
+Same `#root` pin at 390×844, same `npm run preview`, every state reached by a real click:
+
+- each of the seven day chips was clicked, and every child rect of the row compared against the row
+  rect: `scrollWidth === clientWidth` on all seven (355/355, 358/358 where the content column is
+  wider), zero chips crossing the edge, `overflow-x: visible` — the row cannot pan, so nothing is out
+  of reach;
+- chip counts per day, `Tất cả` included, are 5, 5, 5, 5, 5, 4, 4 and all seven wrap to two lines
+  (row height 64 px); the busiest case is the one that used to need 519 px;
+- `?mock=empty` keeps the row to one line (`Tất cả · 0`, 32 px) and `?mock=corrupt` too
+  (`Tất cả · 1 · Học tập · 1`), so a schedule with few groups is not penalised;
+- the list still ends clear of the nav: on `T7` the fourth card `Ôn bài & nghỉ ngơi` is whole, the FAB
+  does not cover its switch, and the `MÔ PHỎNG` label is unchanged.
+
 ## Reduced-motion: what the script guard does and does not cover
 
 Checked because the circular reveal is why the guard moved to script. `git grep` for the preference
@@ -144,17 +188,21 @@ Still unguarded, and unguarded before this row too: the `html, body` background 
 (220 ms) plus the ttl bar's inline `toastCountdown`, `.pomo-ring` (450 ms), `.m3-card`, `.now-card`,
 `.m3-switch*`, and every `transition active:scale-*` on chips, buttons, the FAB and the nav.
 
-Two blanket guards were priced against a real build rather than estimated, then reverted:
+Two guards were priced against a real build rather than estimated, then reverted. Both are re-measured
+on this pass, because the base moved from 34,832 B to 34,626 B:
 
-| Variant | css in `dist/` | Against 35,000 B |
-| --- | --- | --- |
-| durations of `.01ms` on `*`, `::before`, `::after` | 35,006 B | 6 B over |
-| the named component classes only | 34,982 B | fits, 18 B left |
+| Variant | css in `dist/` | Cost | Against 35,000 B |
+| --- | --- | --- | --- |
+| durations of `.01ms` on `*`, `::before`, `::after` | 34,823 B | +197 B | fits, 177 B left |
+| the same two properties on eight named component classes | 34,843 B | +217 B | fits, 157 B left |
 
-The first is over the cap, and because it matches `*` it also freezes the ttl bar — the one motion on
-screen that carries information. The second fits but leaves `.m3-switch*` and every Tailwind utility
-uncovered. Neither is bought here: the cap is the owner's (L24-lite) and 18 B of headroom cannot carry
-a later row. Both are recorded as T014 debt below.
+The first used to break the cap (35,006 B, 6 B over) and no longer does; the second used to leave 18 B
+and now leaves 157 B. The named list costs more than the wildcard because eight class selectors are
+longer than `*, *::before, *::after` — the coverage gap is not a discount.
+
+The choice is still functional, not budgetary: a guard matching `*` also freezes the ttl bar, the one
+motion on screen that carries information, while the named list leaves `.m3-switch*` and every Tailwind
+`transition active:scale-*` uncovered. Neither is bought here. Both are recorded as T014 debt below.
 
 ## Browser verification actually performed (structural, not pixels)
 
@@ -172,21 +220,29 @@ Driven through `evaluate_script` against `npm run preview`, with `#root` pinned 
 - the `MÔ PHỎNG` label is present in the tree on every tab and above every sheet.
 
 **The PNG files.** 22 captures are committed under `docs/ui/baseline/`: 4 tabs + 4 sheets + toast +
-`empty` + `corrupt`, in `-light` and `-dark`, each exactly 390×844, 1,339,103 B in total. They were
-re-shot on 2027-01-02 after the five fixes above, because the first set showed the Sunday-first strip,
-the alert id pill and the formula card, and eight of them — `schedule`, `item-sheet`, `empty`,
-`corrupt`, both themes — again after the second pass, because those are the screens the week order and
-the chip density change. The other fourteen are byte-identical to the previous set. They are taken
-through the in-app browser, which only yields a surface while its window is on the visible workspace;
-the first attempt failed with `viewport=0x0, visible=false` and a later one with
-`visibilityState=hidden`. Every state change is a click on the real control (nav, FAB,
-`Chọn lịch mẫu`, `Xuất JSON`, `Tạo mới`, the `Tối` radio) — no attribute was set by hand.
-`item-sheet` is the **add** flow (`Thêm mục lịch mới` off the FAB), not the edit flow. One capture
-pitfall surfaced and was fixed while re-shooting: a tool-driven click on the FAB scrolled the document
-about 250 px, so the first `item-sheet-light` frame cut the sheet at the top and showed `--bg-outer`
-below it; every frame is now taken with `#root` asserted at `[0,0,390,844]` and the document scroll at
-0. Parity against the prototype remains **Manual AC**: these files are the evidence a human compares,
-not a machine check.
+`empty` + `corrupt`, in `-light` and `-dark`, each exactly 390×844, 1,342,909 B in total, and no two
+of them byte-identical. They were re-shot on 2027-01-02 after the five fixes above, because the first
+set showed the Sunday-first strip, the alert id pill and the formula card; eight again after the second
+pass; and eight again after this one — `schedule`, `empty`, `corrupt`, `toast`, both themes: the frames
+that carry the group row. `item-sheet` is not among them, because its panel starts at y=217 and covers
+the row.
+
+Two defects in the previous set surfaced while working out which frames to re-shoot, and both are
+closed here. `toast-light` had **no toast in the frame**: the capture caught the schedule screen after
+the 6,000 ms ttl had dismissed it, so the file named `toast` proved nothing about the toast. And
+`toast-dark` still showed the pre-second-pass group row, so "the other fourteen are byte-identical" was
+wrong for the `toast` pair — the toast sits over the schedule tab, which the density pass had changed.
+
+Frames are taken through the in-app browser, which only yields a surface while its tab is the frontmost
+one: `visibilityState=hidden` with `outerWidth=0` while the Qoder window itself is mapped and focused
+on the active workspace means the panel is backgrounded, not the app. Every state change is a click on
+the real control (nav, FAB, `Chọn lịch mẫu`, `Xuất JSON`, `Tạo mới`, the `Tối` radio, the `Báo thức`
+pill that pushes the toast) — no attribute was set by hand. `item-sheet` is the **add** flow
+(`Thêm mục lịch mới` off the FAB), not the edit flow. One capture pitfall surfaced and was fixed while
+re-shooting: a tool-driven click on the FAB scrolled the document about 250 px, so the first
+`item-sheet-light` frame cut the sheet at the top and showed `--bg-outer` below it; every frame is now
+taken with `#root` asserted at `[0,0,390,844]` and the document scroll at 0. Parity against the
+prototype remains **Manual AC**: these files are the evidence a human compares, not a machine check.
 
 ## Decisions and their authority
 
@@ -227,21 +283,29 @@ not a machine check.
   now runs in `prefersReducedMotion()` in `src/App.tsx`. The toast bar's `transform-origin` and
   animation shorthand moved into the element's `style` attribute, which is free to the stylesheet.
   Nothing was loosened in the gate and no cap was invented (L25).
+- **A JSX comment is Tailwind input.** The first build of the group-row change measured 36,023 B —
+  1,214 B more than wrapping explains, and over the cap. The cause was the word `filter` sitting in a
+  comment I had just written: `@source` scans the whole file, so the prose token became a utility
+  candidate and Tailwind emitted `.filter{filter:var(--tw-blur,)…}` plus twelve `@property --tw-*`
+  registrations. `inline:` inside the old `scrollIntoView` call did the same thing for 23 B. Rewording
+  a sentence is free here; the emitted rule is not. Any row that adds classes should read the css delta
+  against the visible change before accepting it.
 
 ## Debt recorded against T014
 
-The css cap has **191 B** left (34,809 of 35,000 — up from 168 B because the dead `.inline` rule went
-away), and every later row adds classes; this row's five fixes alone cost 1,111 B before the polish was
-cut. The cap stays 35,000 B: `tools/bundle-budget.json` is owner-owned and was not edited (L24-lite),
-and no threshold was invented (L25). T014 (`re-check tokens + type scale on real screens`) carries the
-debt, in this order:
+The css cap has **374 B** left (34,626 of 35,000 — up from 191 B because the dead `.inline` rule and
+the dead `.edge-fade-x` rule both went away), and every later row adds classes; this row's five fixes
+alone cost 1,111 B before the polish was cut. The cap stays 35,000 B: `tools/bundle-budget.json` is
+owner-owned and was not edited (L24-lite), and no threshold was invented (L25). T014 carries the debt
+(`re-check tokens + type scale on real screens`), in this order:
 
 1. **Type scale.** The screens use ~20 distinct `text-[Npx]` arbitrary values, `text-[10px]` through
    `text-[48px]`; a real scale collapses them into a few utilities, and it is the only item here that
    pays css back rather than spending it.
-2. **Reduced-motion guard.** Priced above: 197 B for the blanket rule (does not fit, and it freezes the
-   ttl bar) or 173 B for the named classes (fits, partial coverage). The owner picks the shape, and the
-   type-scale work is what makes either one affordable.
+2. **Reduced-motion guard.** Priced above on this build: +197 B for the blanket rule or +217 B for the
+   eight named classes. Both fit now (177 B / 157 B left); the blanket one did not fit at all before,
+   and the named one had 18 B. So this is the owner's functional call, not a budget one: the wildcard
+   freezes the ttl bar, the named list leaves the Tailwind utilities uncovered.
 3. **Scroll snap on the day strip.** Wants its 350 B back. Now a narrower question than it was: the
    strip fits 390 px, so snap only matters on a device where it still pans.
 
@@ -252,6 +316,9 @@ Two things stay open as the owner's visual call rather than as risk:
   the prototype (`px-3 py-1.5`, line 1203) and this pass changed only the width, so no target got
   worse; reaching 48 px means `py-3.5`, which lifts the whole strip 16 px and moves it further from the
   prototype's density.
+- **Group chips are smaller still.** They measure 75–102 × 28 px (`py-1`, taken from the prototype and
+  untouched by this pass — only `px-3 → px-2` moved). Wrapping changed how many are reachable, not how
+  big the target is; the same `py` decision covers both rows.
 - **Closed sheets stay in the a11y tree.** `.sheet-backdrop` is `pointer-events: none` when closed but
   neither `aria-hidden` nor `inert`, so a screen reader still reads `Thêm mục lịch mới` and
   `Thời gian biểu mẫu` on every tab. Cheap in markup, and it changes what the tree reports, so it is
