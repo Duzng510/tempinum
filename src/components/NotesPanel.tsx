@@ -9,12 +9,15 @@ export type NoteDraft = { text: string; pinned: boolean };
 
 type Props = {
   notes: Note[];
+  /** Set while the stored notes could not be read; the bytes stay on the device until a write repairs them. */
+  corruptKey: string | null;
+  dev: boolean;
   onSave: (draft: NoteDraft, id: string | null) => void;
   onTogglePin: (id: string) => void;
   onDelete: (id: string) => void;
 };
 
-export function NotesPanel({ notes, onSave, onTogglePin, onDelete }: Props) {
+export function NotesPanel({ notes, corruptKey, dev, onSave, onTogglePin, onDelete }: Props) {
   const [query, setQuery] = useState("");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -79,6 +82,21 @@ export function NotesPanel({ notes, onSave, onTogglePin, onDelete }: Props) {
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain app-scroll px-4 pb-6 space-y-2.5">
+        {corruptKey && (
+          <div className="rounded-2xl p-3 bg-warning-container text-on-warning-container border border-warning/25">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 shrink-0 text-warning">{Icons.alert}</span>
+              <div className="text-[11.5px] leading-relaxed min-w-0">
+                <div className="font-bold">Dữ liệu ghi chú có phần bị hỏng</div>
+                <p className="mt-0.5 opacity-90">
+                  Đang hiển thị các ghi chú còn đọc được. Dữ liệu gốc vẫn được giữ trên máy và tự động lưu
+                  nối lại khi bạn thực hiện thao tác chỉnh sửa.
+                  {dev && <code className="block break-all mt-1">khoá: {corruptKey}</code>}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
         {visible.length === 0 ? (
           <div className="rounded-2xl p-6 text-center bg-surface-low border border-dashed border-outline text-xs text-on-surface-variant">
             Không tìm thấy ghi chú phù hợp.

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Item } from "../types.ts";
 import { LIMITS, notificationId } from "../store.ts";
-import { DAY_LABELS, MONDAY_FIRST, remindText } from "../time.ts";
+import { DAY_LABELS, MONDAY_FIRST, remindText, toMin } from "../time.ts";
 import { SLOT_NAMES, slotDotClass } from "../theme.ts";
 import { Icons } from "./icons.tsx";
 
@@ -39,12 +39,14 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, dev, onClose, on
   const [form, setForm] = useState(() => initial(item, defaultDay));
   const [titleErr, setTitleErr] = useState("");
   const [dayErr, setDayErr] = useState("");
+  const [timeErr, setTimeErr] = useState("");
 
   useEffect(() => {
     if (!open) return;
     setForm(initial(item, defaultDay));
     setTitleErr("");
     setDayErr("");
+    setTimeErr("");
   }, [open, item, defaultDay]);
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) =>
@@ -64,12 +66,21 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, dev, onClose, on
       setTitleErr(`Tiêu đề tối đa ${LIMITS.title} ký tự.`);
       return;
     }
+    /* Each error line answers for its own field, so it is cleared right after the field passes. Grouped at the
+       end, a line stays on screen accusing a field the reader already fixed. */
+    setTitleErr("");
     if (form.days.size === 0) {
       setDayErr("Hãy chọn ít nhất 1 ngày lặp.");
       return;
     }
-    setTitleErr("");
     setDayErr("");
+    /* The same rule `validateItem` enforces, read here so the sheet says why instead of swallowing the save.
+       A row that crosses midnight is two rows: one slot, two bells, one window each. */
+    if (toMin(form.end) <= toMin(form.start)) {
+      setTimeErr("Giờ kết thúc phải sau giờ bắt đầu.");
+      return;
+    }
+    setTimeErr("");
     onSave({
       title,
       daysOfWeek: [...form.days].sort((a, b) => a - b),
@@ -150,6 +161,7 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, dev, onClose, on
               <input id="f-end" type="time" className={`${FIELD} tabular-nums`} value={form.end} onChange={(e) => set("end", e.target.value)} />
             </div>
           </div>
+          {timeErr && <p className="text-[11px] text-error mt-1">{timeErr}</p>}
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>

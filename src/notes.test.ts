@@ -161,6 +161,21 @@ describe("notes in storage", () => {
     expect(storage.getItem(KEYS.notes)).toBe('{"id":"n-1"}');
   });
 
+  it("writes over the live key without touching the archive it copied", () => {
+    /* The repair-on-first-edit promise means a write replaces the readable list, never the bytes that
+       could not be read. Nothing in the app deletes a key, so this is the law stated where it can break. */
+    const storage = new TestStorage();
+    storage.setItem(KEYS.notes, '{"id":"n-1"}');
+    readNotes(storage, () => 7);
+
+    writeNotes(storage, [note({ id: "n-2", text: "ghi chú thật sự" })]);
+
+    expect(storage.getItem("tempinum:v1:notes:corrupt:7")).toBe('{"id":"n-1"}');
+    expect(JSON.parse(storage.getItem(KEYS.notes) ?? "")).toEqual([
+      { id: "n-2", text: "ghi chú thật sự", createdAt: T0, updatedAt: T0 + HOUR, pinned: false },
+    ]);
+  });
+
   it("removes by id and keeps the rest in order", () => {
     const storage = stored([
       note({ id: "a", updatedAt: T0 + 2 * HOUR }),

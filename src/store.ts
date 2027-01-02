@@ -1,3 +1,4 @@
+import { toMin } from "./time.ts";
 import type { ExportFile, Item, Note, PomodoroStats } from "./types.ts";
 
 /** The keys the app owns. `legacyItems` is read only to migrate and is never written. */
@@ -29,6 +30,13 @@ export const MAX_ITEMS = 50;
 /** The inclusive upper bound of `slotNumber`. Kept as `MAX_ITEMS - 1` so the count and the index range
     cannot drift apart: 50 places are numbered 0 through 49, and 49 is the last one that exists. */
 export const MAX_SLOT_NUMBER = MAX_ITEMS - 1;
+
+/** Whether one more row still has a place. The hand-add path needs it as its own question because the sheet
+    reads the row ceiling, not the template's: below `MAX_ITEMS` rows, `lowestFree` can never reach
+    `MAX_SLOT_NUMBER + 1`, so this one check is what keeps `slotNumber` inside the contract it is named in. */
+export function roomForItem(count: number): boolean {
+  return count < MAX_ITEMS;
+}
 
 /** What the owner set on 2027-01-02: the row ceiling doubled, because a row is counted as arming two
     bells on a day — its start and its remind-before. It stays clear of Android's concurrent-alarm
@@ -85,6 +93,10 @@ export function validateItem(value: unknown): Item | null {
   if (typeof title !== "string" || title.length > LIMITS.title) return null;
   if (!Array.isArray(daysOfWeek) || !daysOfWeek.every((d) => isInt(d, 0, 6))) return null;
   if (!isClock(startTime) || !isClock(endTime)) return null;
+  /* A row is a window, not a pair of instants: an empty or backwards one has no minute to be running in,
+     and `src/components/NowCard.tsx` would divide by its length. The owner set this on 2027-01-02, which also
+     means a shift that crosses midnight cannot be one row — it is two, so it gets two slots and two bells. */
+  if (toMin(endTime) <= toMin(startTime)) return null;
   if (!isInt(remindBeforeMinutes, 0, 1439)) return null;
   if (typeof note !== "string" || note.length > LIMITS.note) return null;
   if (typeof enabled !== "boolean") return null;
