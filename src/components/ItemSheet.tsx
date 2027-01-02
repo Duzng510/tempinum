@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Item } from "../types.ts";
-import { DAY_LABELS, MOCK_LIMITS, SLOT_NAMES, remindText, slotDotClass } from "../mock.ts";
+import { DAY_LABELS, DEV_INFO, MOCK_LIMITS, SLOT_NAMES, remindText, slotDotClass } from "../mock.ts";
 import { Icons } from "./icons.tsx";
 
 export type ItemDraft = Omit<Item, "id" | "slotNumber">;
@@ -195,10 +195,12 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, onClose, onSave,
             <textarea id="f-note" rows={2} className={`${FIELD} resize-none`} value={form.note} onChange={(e) => set("note", e.target.value)} />
           </div>
 
-          <div className="rounded-xl px-3 py-2 bg-surface-low border border-outline-variant flex items-center justify-between text-[11px]">
-            <span className="text-on-surface-variant">Công thức ID thông báo</span>
-            <code className="font-semibold text-primary tabular-nums">1000 + {slotNumber}×10 + {firstDay} = {notifId}</code>
-          </div>
+          {DEV_INFO && (
+            <div className="rounded-xl px-3 py-2 bg-surface-low border border-outline-variant flex items-center justify-between text-[11px]">
+              <span className="text-on-surface-variant">Công thức ID thông báo</span>
+              <code className="font-semibold text-primary tabular-nums">1000 + {slotNumber}×10 + {firstDay} = {notifId}</code>
+            </div>
+          )}
 
           <label className="flex items-center justify-between p-2.5 rounded-xl bg-surface-low border border-outline-variant cursor-pointer">
             <span className="text-xs font-semibold text-on-surface">Bật báo thức Android</span>

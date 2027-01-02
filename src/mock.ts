@@ -185,3 +185,7 @@ export const MOCK_DATA_MODE: DataMode = (() => {
   const q = new URLSearchParams(window.location.search).get("mock");
   return q === "empty" || q === "corrupt" ? q : "filled";
 })();
+
+/** Notification ids, storage keys and the export schema number are diagnostics, not product copy.
+    They stay reachable for a verification run behind `?dev=1` and leave with this file. */
+export const DEV_INFO = new URLSearchParams(window.location.search).get("dev") === "1";

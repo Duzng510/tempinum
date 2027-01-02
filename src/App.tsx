@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { ExportFile, Item, Note, TemplateBloc, ThemePreference } from "./types.ts";
 import {
   DAY_LABELS,
+  DEV_INFO,
   MOCK_CORRUPT_KEY,
   MOCK_DATA_MODE,
   MOCK_ITEMS,
@@ -39,6 +40,7 @@ export default function App() {
   const today = new Date();
   const [tab, setTab] = useState<TabKey>("schedule");
   const [themePref, setThemePref] = useState<ThemePreference>("light");
+  const [themeOrigin, setThemeOrigin] = useState({ x: 0, y: 0 });
   const [day, setDay] = useState(today.getDay());
   const [group, setGroup] = useState<string | null>(null);
   const [items, setItems] = useState<Item[]>(() => MOCK_ITEMS.map((i) => ({ ...i })));
@@ -54,6 +56,7 @@ export default function App() {
     running: false,
     remainingSec: MOCK_POMODORO.presetMinutes * 60,
     totalSec: MOCK_POMODORO.presetMinutes * 60,
+    endsAt: 0,
     cycle: MOCK_POMODORO.cycle,
     sessions: MOCK_POMODORO.sessions,
     minutes: MOCK_POMODORO.minutes,
@@ -113,18 +116,27 @@ export default function App() {
   }, [items, notes, pomo.sessions, pomo.minutes]);
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", themePref);
-  }, [themePref]);
+    const root = document.documentElement;
+    root.style.setProperty("--vt-x", `${themeOrigin.x}px`);
+    root.style.setProperty("--vt-y", `${themeOrigin.y}px`);
+    const animatable = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    if (!animatable.startViewTransition || prefersReducedMotion()) {
+      root.setAttribute("data-theme", themePref);
+      return;
+    }
+    animatable.startViewTransition(() => root.setAttribute("data-theme", themePref));
+  }, [themePref, themeOrigin]);
 
   useEffect(() => {
     if (!pomo.running) return;
     const id = setInterval(() => {
       setPomo((p) => {
         if (!p.running) return p;
-        if (p.remainingSec > 1) return { ...p, remainingSec: p.remainingSec - 1 };
-        return advance(p);
+        const left = Math.ceil((p.endsAt - Date.now()) / 1000);
+        if (left > 0) return left === p.remainingSec ? p : { ...p, remainingSec: left };
+        return { ...advance(p), running: false, endsAt: 0 };
       });
-    }, 1000);
+    }, 250);
     return () => clearInterval(id);
   }, [pomo.running]);
 
@@ -239,9 +251,11 @@ export default function App() {
                     <div className="text-[11.5px] leading-relaxed min-w-0">
                       <div className="font-bold">Dữ liệu lịch có phần bị hỏng</div>
                       <p className="mt-0.5 opacity-90">
-                        Đang hiển thị các mục còn đọc được. Dữ liệu gốc được giữ tại
-                        <code className="font-semibold break-all"> {MOCK_CORRUPT_KEY} </code>
-                        và tự động lưu nối lại khi bạn thực hiện thao tác chỉnh sửa.
+                        Đang hiển thị các mục còn đọc được. Dữ liệu gốc vẫn được giữ trên máy và tự
+                        động lưu nối lại khi bạn thực hiện thao tác chỉnh sửa.
+                        {DEV_INFO && (
+                          <code className="block break-all mt-1">khoá: {MOCK_CORRUPT_KEY}</code>
+                        )}
                       </p>
                     </div>
                   </div>
@@ -333,10 +347,16 @@ export default function App() {
             minutes={pomo.minutes}
             bars={pomoBars}
             alertId={MOCK_POMODORO.alertId}
-            onPreset={(m) => setPomo((p) => ({ ...p, presetMinutes: m, phase: "focus", running: false, remainingSec: m * 60, totalSec: m * 60 }))}
-            onToggle={() => setPomo((p) => ({ ...p, running: !p.running }))}
-            onReset={() => setPomo((p) => ({ ...p, running: false, phase: "focus", remainingSec: p.presetMinutes * 60, totalSec: p.presetMinutes * 60 }))}
-            onSkip={() => setPomo((p) => ({ ...advance(p), running: false }))}
+            onPreset={(m) => setPomo((p) => ({ ...p, presetMinutes: m, phase: "focus", running: false, remainingSec: m * 60, totalSec: m * 60, endsAt: 0 }))}
+            onToggle={() =>
+              setPomo((p) =>
+                p.running
+                  ? { ...p, running: false, endsAt: 0 }
+                  : { ...p, running: true, endsAt: Date.now() + p.remainingSec * 1000 },
+              )
+            }
+            onReset={() => setPomo((p) => ({ ...p, running: false, phase: "focus", remainingSec: p.presetMinutes * 60, totalSec: p.presetMinutes * 60, endsAt: 0 }))}
+            onSkip={() => setPomo((p) => ({ ...advance(p), running: false, endsAt: 0 }))}
           />
         )}
 
@@ -344,7 +364,10 @@ export default function App() {
           <SettingsPanel
             themePref={themePref}
             exportPreview={exportPreview}
-            onTheme={setThemePref}
+            onTheme={(pref, origin) => {
+              setThemeOrigin(origin);
+              setThemePref(pref);
+            }}
             onOpenTemplates={() => setTemplateOpen(true)}
             onTestAlarm={() => push(`Đã hẹn thông báo thử (ID 999) sau 5 giây.`)}
             onSyncAlarms={() => push("Đồng bộ lại báo thức bằng diff thành công.", "success")}
@@ -403,4 +426,10 @@ function visibleCount(items: Item[], dayIndex: number) {
   if (MOCK_DATA_MODE === "empty") return 0;
   const all = MOCK_DATA_MODE === "corrupt" ? items.slice(0, 3) : items;
   return all.filter((x) => x.daysOfWeek.includes(dayIndex)).length;
+}
+
+/* The reduced-motion guard is a media query in script, not a @media block in the stylesheet: the
+   css cap cannot pay for a rule that only ever suppresses the theme reveal. */
+function prefersReducedMotion() {
+  return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }

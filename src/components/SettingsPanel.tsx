@@ -1,11 +1,12 @@
 import { useState } from "react";
 import type { ExportFile, ThemePreference } from "../types.ts";
+import { DEV_INFO } from "../mock.ts";
 import { Icons } from "./icons.tsx";
 
 type Props = {
   themePref: ThemePreference;
   exportPreview: ExportFile;
-  onTheme: (pref: ThemePreference) => void;
+  onTheme: (pref: ThemePreference, origin: { x: number; y: number }) => void;
   onOpenTemplates: () => void;
   onTestAlarm: () => void;
   onSyncAlarms: () => void;
@@ -18,6 +19,16 @@ const THEMES: [ThemePreference, string][] = [
   ["light", "Sáng"],
   ["dark", "Tối"],
 ];
+
+/* A keyboard activation or a scripted click carries coordinates 0,0, which would start the reveal in
+   the corner of the screen; for those the circle comes from the button the user actually pressed. */
+function revealOrigin(el: HTMLButtonElement, e: { detail: number; clientX: number; clientY: number }) {
+  if (e.detail === 0) {
+    const box = el.getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  }
+  return { x: e.clientX, y: e.clientY };
+}
 
 export function SettingsPanel({ themePref, exportPreview, onTheme, onOpenTemplates, onTestAlarm, onSyncAlarms, onMockImport, onCopyExport }: Props) {
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -37,7 +48,7 @@ export function SettingsPanel({ themePref, exportPreview, onTheme, onOpenTemplat
               <button
                 key={value}
                 type="button"
-                onClick={() => onTheme(value)}
+                onClick={(e) => onTheme(value, revealOrigin(e.currentTarget, e))}
                 className={`py-2 rounded-lg text-xs font-semibold transition ${
                   value === themePref ? "bg-surface-lowest text-primary shadow-sm" : "text-on-surface-variant"
                 }`}
@@ -47,7 +58,12 @@ export function SettingsPanel({ themePref, exportPreview, onTheme, onOpenTemplat
             ))}
           </div>
           <p className="text-[11px] text-on-surface-variant">
-            Chỉ lưu trên máy (<code className="font-semibold">tempinum:v1:theme</code>), không đồng bộ cloud.
+            Chỉ lưu trên máy, không đồng bộ cloud.
+            {DEV_INFO && (
+              <>
+                {" "}Khoá <code className="font-semibold">tempinum:v1:theme</code>.
+              </>
+            )}
           </p>
         </div>
 

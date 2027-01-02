@@ -12,7 +12,7 @@ const BADGE: Record<ToastTone, string> = {
 
 const MARK: Record<ToastTone, string> = { info: "i", success: "✓", warning: "!" };
 
-/** Drag-to-dismiss and the countdown bar arrive with the gesture hook; this renders the stack only. */
+/** Drag-to-dismiss and hold-to-pause arrive with the gesture hook; the ttl bar runs off the same constant. */
 export function ToastStack({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id: string) => void }) {
   return (
     <div
@@ -43,7 +43,13 @@ export function ToastStack({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: 
               </div>
             )}
           </div>
-          <div className="absolute bottom-0 left-0 h-[3px] bg-primary/50 w-full" />
+          <div
+            className="absolute bottom-0 left-0 h-[3px] w-full bg-primary/50"
+            style={{
+              transformOrigin: "left",
+              animation: `toastCountdown ${MOCK_TOAST.ttlMs}ms linear forwards`,
+            }}
+          />
         </button>
       ))}
     </div>

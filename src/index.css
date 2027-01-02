@@ -109,6 +109,11 @@
   --card-shadow: 0 1px 2px rgba(31, 41, 55, 0.04);
   --m3-ease: cubic-bezier(0.2, 0, 0, 1);
 
+  /* Origin of the circular theme reveal, written on <html> by the theme effect. Declared here so
+     the reveal has a sane centre before the first press. */
+  --vt-x: 50%;
+  --vt-y: 50%;
+
   /* Tailwind v4 builds `bg-*` / `text-*` / `border-*` only from the `--color-*` namespace, so the
      ladder is aliased here rather than re-declared. An alias resolves at use time, which is what
      lets the single `[data-theme="dark"]` block above flip every utility with no dark variant. */
@@ -201,6 +206,28 @@
   --now-card-bg: #263B59;
   --now-card-border: #3B6294;
   --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* The theme swap expands from the toggle that was pressed, so the default cross-fade is switched
+   off and only the clip reveal runs. Pseudo-elements cannot be reached from a script, which is why
+   the click origin travels as --vt-x/--vt-y written on <html> by the theme effect. A reduced-motion
+   preference is honoured in App.tsx, where it skips the transition instead of costing a media block:
+   the css cap in tools/bundle-budget.json has no room to spare. */
+@keyframes themeReveal {
+  from {
+    clip-path: circle(0% at var(--vt-x) var(--vt-y));
+  }
+  to {
+    clip-path: circle(150% at var(--vt-x) var(--vt-y));
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: themeReveal 420ms var(--m3-ease) forwards;
 }
 
 /* The prototype's component layer. These rules are the only place a colour literal or a
@@ -323,6 +350,18 @@ body {
 .toast-enter {
   animation: toastSlideUp 220ms var(--m3-ease);
   background: var(--toast-bg);
+}
+
+/* The bar is the toast ttl made visible. The shorthand lives in ToastStack because the css cap in
+   tools/bundle-budget.json has no room for a class rule here; the duration is the same constant
+   that schedules the dismissal, so the picture and the timeout cannot drift apart. */
+@keyframes toastCountdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 
 .pomo-ring {

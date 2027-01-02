@@ -1,3 +1,4 @@
+import { DEV_INFO } from "../mock.ts";
 import { Icons } from "./icons.tsx";
 
 export type PomoPhase = "focus" | "short" | "long";
@@ -40,9 +41,11 @@ export function PomodoroPanel(props: Props) {
           <h1 className="text-[21px] font-bold tracking-tight text-on-surface leading-tight">Pomodoro</h1>
           <p className="text-[12px] text-on-surface-variant">Theo giờ thiết bị · Wall-clock</p>
         </div>
-        <span className="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-[11px] font-semibold tabular-nums">
-          Alert ID #{props.alertId}
-        </span>
+        {DEV_INFO && (
+          <span className="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-[11px] font-semibold tabular-nums">
+            Alert ID #{props.alertId}
+          </span>
+        )}
       </header>
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain app-scroll px-4 pb-6 flex flex-col items-center gap-4">
