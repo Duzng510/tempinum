@@ -8,12 +8,14 @@ as **Manual AC** — no machine can inspect it.
 
 - `src/mock.ts` — the screen mock: `MOCK_ITEMS` (8), `MOCK_NOTES` (3), `MOCK_TEMPLATES`
   (student + worker, 12 blocs each), pomodoro state, the 8 slot names, the toast and limit
-  constants, and the display helpers the prototype carried (`toMin`, `dayRangeLabel`,
-  `remindText`, `fmtStamp`). Values and copy only, no logic. Owned by this row and deleted by T010.
+  constants, the Monday-first week order `MONDAY_FIRST`, and the display helpers the prototype
+  carried (`toMin`, `dayRangeLabel`, `remindText`, `fmtStamp`). Values and copy only, no logic.
+  Owned by this row and deleted by T010.
 - `src/types.ts` — added `TemplateBloc` and `TemplateKey`; the §6 contract types are untouched.
 - `src/components/` — exactly the eleven files spec §3 names: `icons`, `DayTabs`, `GroupChips`,
   `ItemRow`, `NowCard`, `ItemSheet`, `NotesPanel`, `PomodoroPanel`, `SettingsPanel`,
-  `TemplateSheet`, `ToastStack` (1,171 lines). `note-sheet` lives inside `NotesPanel`,
+  `TemplateSheet`, `ToastStack` (1,222 lines after both owner passes, 1,171 at the first).
+  `note-sheet` lives inside `NotesPanel`,
   `export-sheet` inside `SettingsPanel`. No account file, no auth sheet.
 - `src/App.tsx` — the composition root: status bar, the schedule tab (banner, `NowCard`, `DayTabs`,
   `GroupChips`, `ItemRow`, empty state, FAB), the other three tabs, the 4-entry bottom nav, the
@@ -85,6 +87,75 @@ Same `#root` pin at 390×844, same `npm run preview`, every state reached by a r
   (538px/151px); a scripted click, which reports no coordinates, falls back to the pressed button's
   centre (303px/151px) instead of the corner of the screen.
 
+## The owner's second pass (2027-01-02): one week order, a strip that fits
+
+Asked for after reading the first baseline set. The css cap stayed at 35,000 B and
+`tools/bundle-budget.json` was not touched (L24-lite, L25).
+
+| Thing | After the five fixes | After this pass |
+| --- | --- | --- |
+| gate | `PASS (9 pass, 1 skip)` | `PASS (9 pass, 1 skip)` |
+| css in `dist/` | 34,832 B · 168 B headroom | **34,809 B · 191 B headroom** |
+| js in `dist/` | 273,333 B | 273,418 B against 305,000 |
+| total | 414,502 B | 414,564 B against 450,000 |
+| declared tokens | 81 | 81 |
+| day strip | 411 px in a 355 px box, panned | **355 px in 355 px, all seven fit** |
+| baseline | 22 PNG, 1,338,680 B | 22 PNG, 1,339,103 B |
+
+- **One week order.** `MONDAY_FIRST` moved out of `DayTabs` into `src/mock.ts` beside `DAY_LABELS`,
+  and the item sheet's `Thứ lặp lại` row maps over it, so the strip and the picker cannot drift.
+  Every button still carries its own `getDay()` index (`data-day` / `data-fd`), so `src/types.ts` and
+  the `daysOfWeek` a save produces are untouched.
+- **Density.** `px-3 → px-2` and `gap-1.5 → gap-1` take the strip from 411/355 to 355/355, so nothing
+  is clipped at 390 px. `overflow-x-auto` and `overscroll-x-contain` stay for a narrower device.
+- **No edge fade over a strip that fits.** `edge-fade-x` left `DayTabs`, where the mask dimmed the
+  outer ~10 px of the first and last chip. `GroupChips` still overflows and still uses the class, so
+  the rule costs the same as before.
+- **Centring stopped borrowing the page scroller.** The effect writes `scrollLeft` on the strip
+  instead of calling `scrollIntoView`, which at this density has nothing left to scroll and would
+  move the content scroller holding it. Dropping that call is also where the css saving came from:
+  Tailwind had scanned the `inline:` object key out of the old call and emitted a dead
+  `.inline{display:inline}` rule — 23 B, the whole difference.
+
+## Browser verification of the second pass
+
+Same `#root` pin at 390×844, same `npm run preview`, every state reached by clicking a real control:
+
+- strip reads `T2 6 · T3 7 · T4 5 · T5 7 · T6 7 · T7 4 · CN 3`, `scrollWidth/clientWidth` is now
+  **355/355** (was 411/355), `scrollLeft` stays 0, the last chip ends at x=354.8 inside the box, and
+  the content scroller reports `scrollWidth === clientWidth` with `scrollLeft 0` — nothing to pan;
+- chip boxes measure 42.8–47.1 × 30–32 px on a 4 px gap (was ~53 px wide at the same height);
+- clicking `CN` selects `data-day="0"` and swaps the list to the Sunday items without moving the strip;
+- the picker renders `T2 T3 T4 T5 T6 T7 CN`; opened with Sunday selected it highlights `CN`
+  (`data-fd="0"`) and with `?dev=1` the formula reads `1000 + 9×10 + 0 = 1090`;
+- toggling `CN` off and `T7` on gives `1000 + 10×10 + 6 = 1106`, and saving that item lifts the `T7`
+  chip from 4 to 5 while the row shows under T7 only — under CN it is absent and the CN count stays 3,
+  so no day shifted on its way through the contract;
+- opened off the FAB with today (Saturday) selected, the picker highlights `T7` in both themes.
+
+## Reduced-motion: what the script guard does and does not cover
+
+Checked because the circular reveal is why the guard moved to script. `git grep` for the preference
+over every commit in the repository matches `src/App.tsx` only: no `@media` block was ever committed,
+so nothing was lost, and the guard still covers the reveal — the only motion that pass added.
+
+Still unguarded, and unguarded before this row too: the `html, body` background and colour fade
+(220 ms), `.sheet-backdrop` opacity (220 ms) and `.sheet-panel` translateY (280 ms), `.toast-enter`
+(220 ms) plus the ttl bar's inline `toastCountdown`, `.pomo-ring` (450 ms), `.m3-card`, `.now-card`,
+`.m3-switch*`, and every `transition active:scale-*` on chips, buttons, the FAB and the nav.
+
+Two blanket guards were priced against a real build rather than estimated, then reverted:
+
+| Variant | css in `dist/` | Against 35,000 B |
+| --- | --- | --- |
+| durations of `.01ms` on `*`, `::before`, `::after` | 35,006 B | 6 B over |
+| the named component classes only | 34,982 B | fits, 18 B left |
+
+The first is over the cap, and because it matches `*` it also freezes the ttl bar — the one motion on
+screen that carries information. The second fits but leaves `.m3-switch*` and every Tailwind utility
+uncovered. Neither is bought here: the cap is the owner's (L24-lite) and 18 B of headroom cannot carry
+a later row. Both are recorded as T014 debt below.
+
 ## Browser verification actually performed (structural, not pixels)
 
 Driven through `evaluate_script` against `npm run preview`, with `#root` pinned to exactly
@@ -101,15 +172,21 @@ Driven through `evaluate_script` against `npm run preview`, with `#root` pinned 
 - the `MÔ PHỎNG` label is present in the tree on every tab and above every sheet.
 
 **The PNG files.** 22 captures are committed under `docs/ui/baseline/`: 4 tabs + 4 sheets + toast +
-`empty` + `corrupt`, in `-light` and `-dark`, each exactly 390×844, 1,338,680 B in total. They were
+`empty` + `corrupt`, in `-light` and `-dark`, each exactly 390×844, 1,339,103 B in total. They were
 re-shot on 2027-01-02 after the five fixes above, because the first set showed the Sunday-first strip,
-the alert id pill and the formula card. They are taken through the in-app browser, which only yields a
-surface while its window is on the visible workspace; the first attempt failed with
-`viewport=0x0, visible=false` and a later one with `visibilityState=hidden`. Every state change is a
-real click on the running app (nav, FAB, `Chọn lịch mẫu`, `Xuất JSON`, `Tạo mới`, the `Tối` radio) —
-no attribute was set by hand. `item-sheet` is the **add** flow (`Thêm mục lịch mới` off the FAB), not
-the edit flow. Parity against the prototype remains **Manual AC**: these files are the evidence a
-human compares, not a machine check.
+the alert id pill and the formula card, and eight of them — `schedule`, `item-sheet`, `empty`,
+`corrupt`, both themes — again after the second pass, because those are the screens the week order and
+the chip density change. The other fourteen are byte-identical to the previous set. They are taken
+through the in-app browser, which only yields a surface while its window is on the visible workspace;
+the first attempt failed with `viewport=0x0, visible=false` and a later one with
+`visibilityState=hidden`. Every state change is a click on the real control (nav, FAB,
+`Chọn lịch mẫu`, `Xuất JSON`, `Tạo mới`, the `Tối` radio) — no attribute was set by hand.
+`item-sheet` is the **add** flow (`Thêm mục lịch mới` off the FAB), not the edit flow. One capture
+pitfall surfaced and was fixed while re-shooting: a tool-driven click on the FAB scrolled the document
+about 250 px, so the first `item-sheet-light` frame cut the sheet at the top and showed `--bg-outer`
+below it; every frame is now taken with `#root` asserted at `[0,0,390,844]` and the document scroll at
+0. Parity against the prototype remains **Manual AC**: these files are the evidence a human compares,
+not a machine check.
 
 ## Decisions and their authority
 
@@ -131,10 +208,15 @@ human compares, not a machine check.
 - **The gesture layer is deferred.** `ToastStack` renders the stack and the ttl bar; swipe-to-dismiss
   and hold-to-pause belong to `src/toastDrag.ts` + `src/useToasts.ts` (T009). The pomodoro tick lives
   in `src/App.tsx` for the same reason and moves to `src/pomodoro.ts` at T007.
-- **Monday first lives in the strip, not in `DAY_LABELS`.** `MONDAY_FIRST = [1,2,3,4,5,6,0]` reorders
-  the display while every count and selection still travels as the real `getDay()` number, so the
-  contract in `src/types.ts` and the item sheet's own picker are untouched. The picker is still
-  Sunday-first; unifying it is an owner call, not a bug fix.
+- **Monday first lives in a display order, not in `DAY_LABELS`.** `MONDAY_FIRST = [1,2,3,4,5,6,0]`
+  reorders the display while every count and selection still travels as the real `getDay()` number, so
+  the contract in `src/types.ts` is untouched. Both day rows on screen — the strip and the item sheet's
+  picker — map over that one array, which sits in `src/mock.ts` beside `DAY_LABELS` and leaves with it
+  at T010.
+- **The week order departs from the prototype on purpose.** `docs/ui/prototype.html` renders both day
+  rows Sunday first (lines 1200 and 1299); the file is sha256-pinned and was not edited. The app shows
+  Monday first in both places, so a parity read of `schedule`, `empty`, `corrupt` and `item-sheet`
+  should treat that as the owner's call, not as drift.
 - **Dev strings are gated, not deleted.** `DEV_INFO` in `src/mock.ts` reads `?dev=1` once, the same
   way `?mock=` reads its mode, so a verification run can still name the notification id and the
   storage key. Both constants leave with `src/mock.ts` at T010.
@@ -146,19 +228,34 @@ human compares, not a machine check.
   animation shorthand moved into the element's `style` attribute, which is free to the stylesheet.
   Nothing was loosened in the gate and no cap was invented (L25).
 
-## Open risk for the owner
+## Debt recorded against T014
 
-The css cap has **168 B** left, down from 675 B, and every later row adds classes — this row's five
-fixes alone cost 1,111 B before the polish above was cut. T014 (`re-check tokens + type scale on real
-screens`) is the natural place to pay it back: the screen uses ~20 distinct `text-[Npx]` arbitrary
-values that a real type scale would collapse, and scroll snap on the day strip wants its 350 B again.
-Either T014 shrinks the CSS or the owner raises the cap in `tools/bundle-budget.json`; the agent will
-not do the second silently (L24-lite).
+The css cap has **191 B** left (34,809 of 35,000 — up from 168 B because the dead `.inline` rule went
+away), and every later row adds classes; this row's five fixes alone cost 1,111 B before the polish was
+cut. The cap stays 35,000 B: `tools/bundle-budget.json` is owner-owned and was not edited (L24-lite),
+and no threshold was invented (L25). T014 (`re-check tokens + type scale on real screens`) carries the
+debt, in this order:
 
-Also open, and cheap: the day strip still cannot show all seven chips at 390 px (411 px of content in
-a 355 px box). Panning solves it, but `px-3 → px-2` and `gap-1.5 → gap-1` would fit the whole week
-with utilities that are already in the bundle, at the cost of drifting from the prototype's density.
-That is a visual call for the owner, so it was not taken here.
+1. **Type scale.** The screens use ~20 distinct `text-[Npx]` arbitrary values, `text-[10px]` through
+   `text-[48px]`; a real scale collapses them into a few utilities, and it is the only item here that
+   pays css back rather than spending it.
+2. **Reduced-motion guard.** Priced above: 197 B for the blanket rule (does not fit, and it freezes the
+   ttl bar) or 173 B for the named classes (fits, partial coverage). The owner picks the shape, and the
+   type-scale work is what makes either one affordable.
+3. **Scroll snap on the day strip.** Wants its 350 B back. Now a narrower question than it was: the
+   strip fits 390 px, so snap only matters on a device where it still pans.
+
+Two things stay open as the owner's visual call rather than as risk:
+
+- **Touch target.** The chips measure 42.8–47.1 × 30–32 px, so the horizontal pitch (~49 px) is
+  comfortable while the vertical box is 32 px against Android's 48 dp. The height comes straight from
+  the prototype (`px-3 py-1.5`, line 1203) and this pass changed only the width, so no target got
+  worse; reaching 48 px means `py-3.5`, which lifts the whole strip 16 px and moves it further from the
+  prototype's density.
+- **Closed sheets stay in the a11y tree.** `.sheet-backdrop` is `pointer-events: none` when closed but
+  neither `aria-hidden` nor `inert`, so a screen reader still reads `Thêm mục lịch mới` and
+  `Thời gian biểu mẫu` on every tab. Cheap in markup, and it changes what the tree reports, so it is
+  listed here instead of done here.
 
 ## Out of scope
 

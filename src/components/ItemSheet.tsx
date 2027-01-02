@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Item } from "../types.ts";
-import { DAY_LABELS, DEV_INFO, MOCK_LIMITS, SLOT_NAMES, remindText, slotDotClass } from "../mock.ts";
+import { DAY_LABELS, DEV_INFO, MOCK_LIMITS, MONDAY_FIRST, SLOT_NAMES, remindText, slotDotClass } from "../mock.ts";
 import { Icons } from "./icons.tsx";
 
 export type ItemDraft = Omit<Item, "id" | "slotNumber">;
@@ -112,11 +112,14 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, onClose, onSave,
 
           <div>
             <div className="text-xs font-semibold text-on-surface mb-1.5">Thứ lặp lại</div>
+            {/* Monday first, like the day strip on the schedule screen, while each button still toggles its
+                own getDay() index so a selection reaches the data contract unchanged. */}
             <div className="flex items-center justify-between gap-1">
-              {DAY_LABELS.map((label, i) => (
+              {MONDAY_FIRST.map((i) => (
                 <button
-                  key={label}
+                  key={i}
                   type="button"
+                  data-fd={i}
                   onClick={() => {
                     const next = new Set(form.days);
                     if (next.has(i)) next.delete(i);
@@ -127,7 +130,7 @@ export function ItemSheet({ open, item, slotNumber, defaultDay, onClose, onSave,
                     form.days.has(i) ? "bg-primary text-on-primary" : "bg-surface-container text-on-surface-variant"
                   }`}
                 >
-                  {label}
+                  {DAY_LABELS[i]}
                 </button>
               ))}
             </div>

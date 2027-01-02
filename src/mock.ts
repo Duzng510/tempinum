@@ -18,6 +18,10 @@ export const MOCK_TOAST = {
 
 export const DAY_LABELS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"] as const;
 
+/* getDay() indexes listed Monday first, so the day strip and the item sheet's own picker cannot drift
+   apart. A selection still travels as the real getDay() number the data contract stores. */
+export const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0] as const;
+
 export const SLOT_NAMES = [
   "Xanh trời",
   "Xanh ngọc",

@@ -1,9 +1,5 @@
 import { useEffect, useRef } from "react";
-import { DAY_LABELS } from "../mock.ts";
-
-/* getDay() indexes, listed Monday first: the array is the week order the schedule shows, while
-   every count and selection still travels as the real getDay() number. */
-const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
+import { DAY_LABELS, MONDAY_FIRST } from "../mock.ts";
 
 type Props = {
   counts: number[];
@@ -14,18 +10,24 @@ type Props = {
 export function DayTabs({ counts, selected, onSelect }: Props) {
   const strip = useRef<HTMLDivElement>(null);
 
+  /* Centring can only do something on a viewport where the week does not fit, and writing scrollLeft
+     on the strip itself keeps that pass from moving the page scroller that holds it, the way
+     scrollIntoView does when its own box has nothing left to scroll. */
   useEffect(() => {
-    strip.current
-      ?.querySelector<HTMLElement>(`[data-day="${selected}"]`)
-      ?.scrollIntoView({ inline: "center", block: "nearest" });
+    const el = strip.current;
+    const chip = el?.querySelector<HTMLElement>(`[data-day="${selected}"]`);
+    if (!el || !chip) return;
+    const within = chip.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft;
+    el.scrollLeft = within - (el.clientWidth - chip.offsetWidth) / 2;
   }, [selected]);
 
   return (
-    /* Seven chips do not fit 390 px, so the strip is a native scroller: a finger pans it sideways
-       and overscroll-x-contain stops that pan from taking the page or the pull-to-refresh with it. */
+    /* The whole week fits 390 px at this density, so no edge fade is drawn over the first and last
+       chip. overflow-x-auto with overscroll-x-contain stays for a narrower device, where a finger pans
+       the strip without taking the page or the pull-to-refresh gesture along with it. */
     <div
       ref={strip}
-      className="flex items-center gap-1.5 overflow-x-auto overscroll-x-contain no-scrollbar edge-fade-x py-0.5 px-1"
+      className="flex items-center gap-1 overflow-x-auto overscroll-x-contain no-scrollbar py-0.5 px-1"
     >
       {MONDAY_FIRST.map((idx) => {
         const on = idx === selected;
@@ -35,7 +37,7 @@ export function DayTabs({ counts, selected, onSelect }: Props) {
             type="button"
             data-day={idx}
             onClick={() => onSelect(idx)}
-            className={`shrink-0 px-3 py-1.5 rounded-full text-[12px] font-semibold tabular-nums transition active:scale-95 ${
+            className={`shrink-0 px-2 py-1.5 rounded-full text-[12px] font-semibold tabular-nums transition active:scale-95 ${
               on
                 ? "bg-primary text-on-primary shadow-sm"
                 : "bg-surface-lowest text-on-surface-variant border border-outline-variant"
