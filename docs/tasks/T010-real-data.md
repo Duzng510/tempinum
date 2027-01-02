@@ -156,6 +156,35 @@ Notes, pomodoro, export, corrupt:
   `khoá: tempinum:v2:items:corrupt:1798871817986`, day counts 0, and the archive key still present after a
   deliberate add-row (`Đã thêm mục mới (slot #0).`) which cleared the banner and wrote one real row.
 
+## Baselines re-shot
+
+All 22 frames under `docs/ui/baseline/` are replaced, because the `MÔ PHỎNG` flag sat on every screen and its
+removal moved all of them. Nothing was cropped by hand: the harness viewport is 735×901, so `#root` is pinned to
+`[0,0,390,844]` by an injected `<style id="cap">` and each shot is cut with
+`magick shot.png -crop 390x844+0+0 +repage`. Measured after the fact: 22 files, every one exactly 390×844, 22
+distinct md5 sums, and `schedule-light` vs `schedule-dark` differ at 77% of pixels (mean grey 0.946 against
+0.192), so the two halves are not the same frame re-labelled.
+
+| Half | Window (device clock) | Frames |
+| --- | --- | --- |
+| light | 13:45:53 → 13:49:42 | schedule, toast, pomodoro, notes, note-sheet, settings, export-sheet, template-sheet, item-sheet, empty, corrupt |
+| dark | 13:50:25 → 13:52:43 | the same eleven |
+
+Each frame is one state of one device: 8 seed rows from `SAMPLE_ITEMS`, notes and pomodoro genuinely absent from
+storage, `?dev=1` so the dev-only lines (the alert-id readout, the notification-id formula) appear as they did in
+the T009 set. Two consequences of reading a real device rather than a mock are worth naming here:
+
+- **The theme has to be re-picked after every reload.** `themePref` is component state (`src/App.tsx:44`), so the
+  dark `empty` and `corrupt` frames each needed `Cài đặt → Tối` clicked again after the reload that set them up;
+  the light/dark pairing is only possible because of that, and it is the same fact the Not-measured line records.
+- **The corrupt archive key is stamped per capture**, so the two corrupt frames disagree:
+  `tempinum:v2:items:corrupt:1798872470571` (light) against `…:1798872751637` (dark). The key is content, not
+  layout; a later re-shoot will print a different number.
+
+The status-bar clock is visible in every frame and rolls from 13:45 to 13:52 across the set, so the frames are not
+a single frozen instant. Parity against `docs/ui/prototype.html` remains a **Manual AC** (SPEC §7): these PNGs are
+the reference a future change is compared to by eye, not a machine-checked diff.
+
 ## Bundle, measured
 
 | | T009 (main) | T010 | delta |
