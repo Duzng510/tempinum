@@ -37,6 +37,7 @@ as **Manual AC** — no machine can inspect it.
 | built CSS shape | 427 rules, 3,680 B `:root` theme block, 1,150 B dark block, the rest utilities |
 | network at 390×844 | 9 requests, every one `localhost:4173` except one browser-internal `data:` URI |
 | console | no messages |
+| baseline | 22 PNG at 390×844, 1,375,596 B total, 11 screens × 2 themes |
 
 ## Browser verification actually performed (structural, not pixels)
 
@@ -53,9 +54,13 @@ Driven through `evaluate_script` against `npm run preview`, with `#root` pinned 
 - `?mock=corrupt` renders the archive banner naming `tempinum:v2:items:corrupt:1766985240000`;
 - the `MÔ PHỎNG` label is present in the tree on every tab and above every sheet.
 
-**Not done: the PNG files.** The in-app browser surface was not visible (`viewport=0x0,
-visible=false`), so `take_screenshot` and pointer input are refused by the tool. `docs/ui/baseline/`
-stays empty and this row is **not** ready to close until the captures land.
+**The PNG files.** 22 captures are committed under `docs/ui/baseline/`: 4 tabs + 4 sheets + toast +
+`empty` + `corrupt`, in `-light` and `-dark`, each exactly 390×844. They were taken through the
+in-app browser, which only yields a surface while its window is on the visible workspace; the first
+attempt failed with `viewport=0x0, visible=false` and succeeded once the window was in front. Every
+state change is a real click on the running app (nav, FAB, row switch, `Chọn lịch mẫu`, `Xuất JSON`,
+`Tạo mới`, the `Tối` radio) — no attribute was set by hand. Parity against the prototype remains
+**Manual AC**: these files are the evidence a human compares, not a machine check.
 
 ## Decisions and their authority
 
