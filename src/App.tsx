@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { ExportFile, Item, Note, TemplateKey, ThemePreference } from "./types.ts";
 import { DAY_LABELS, clockStamp, headerDateLine, minuteOfDay, runningItem, toMin } from "./time.ts";
-import { MAX_ITEMS, RESERVED_NOTIFICATION_IDS, buildExport, lowestFree, migrateV1Items, newId, seedIfFresh, writeItems, type ItemsRead } from "./store.ts";
+import { MAX_ITEMS, RESERVED_NOTIFICATION_IDS, buildExport, lowestFree, migrateV1Items, newId, roomForItem, seedIfFresh, writeItems, type ItemsRead } from "./store.ts";
 import { createNote, readNotes, reviseNote, sortNotes, togglePin, writeNotes } from "./notes.ts";
 import { readStats, statsForExport } from "./pomodoro.ts";
 import { SAMPLE_ITEMS, applyTemplate } from "./templates.ts";
@@ -50,6 +50,7 @@ export default function App() {
   const [corruptKey, setCorruptKey] = useState<string | null>(firstRead.archiveKey ?? null);
   const [firstNotes] = useState(() => readNotes(localStorage));
   const [notes, setNotes] = useState<Note[]>(firstNotes.notes);
+  const [notesCorruptKey, setNotesCorruptKey] = useState<string | null>(firstNotes.archiveKey ?? null);
   const stack = useToasts();
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [itemSheetOpen, setItemSheetOpen] = useState(false);
@@ -70,6 +71,7 @@ export default function App() {
   function commitNotes(next: Note[]) {
     const ordered = sortNotes(next);
     setNotes(ordered);
+    setNotesCorruptKey(null);
     writeNotes(localStorage, ordered);
   }
 
@@ -152,6 +154,13 @@ export default function App() {
   }
 
   function openItemSheet(id: string | null) {
+    /* The ceiling belongs here and not on the save button: a full schedule has no slot left to offer, and a
+       sheet that opens only to refuse the save would have the reader type a whole row first. Editing an
+       existing row never adds one, so it stays open to the 50th row. */
+    if (id === null && !roomForItem(items.length)) {
+      stack.push(`Đã đạt giới hạn ${MAX_ITEMS}/${MAX_ITEMS} mục lịch. Hãy xoá bớt trước khi thêm mới.`, "warning");
+      return;
+    }
     setEditingItemId(id);
     setItemSheetOpen(true);
   }
@@ -268,6 +277,8 @@ export default function App() {
         {tab === "notes" && (
           <NotesPanel
             notes={notes}
+            corruptKey={notesCorruptKey}
+            dev={DEV_INFO}
             onSave={saveNote}
             onTogglePin={(id) => commitNotes(notes.map((n) => (n.id === id ? togglePin(n) : n)))}
             onDelete={(id) => {
@@ -301,7 +312,7 @@ export default function App() {
             onOpenTemplates={() => setTemplateOpen(true)}
             onTestAlarm={() => stack.push(`Đã hẹn thông báo thử (ID ${RESERVED_NOTIFICATION_IDS.test}) sau 5 giây.`)}
             onSyncAlarms={() => stack.push("Đồng bộ lại báo thức bằng diff thành công.", "success")}
-            onMockImport={() => stack.push("Nhập JSON: khôi phục lịch & ghi chú, giữ nguyên thống kê Pomodoro trên máy.", "warning")}
+            onMockImport={() => stack.push("Chức năng nhập JSON chưa hoàn tất, dữ liệu trên máy không đổi.", "warning")}
             onCopyExport={() => stack.push("Đã sao chép JSON v4 vào khay nhớ tạm.", "success")}
           />
         )}

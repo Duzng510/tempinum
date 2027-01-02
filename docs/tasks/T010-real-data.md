@@ -1,6 +1,8 @@
 # T010 — the screens read the machine, not the mock
 
-Registry row: `T010 | src/mock.ts -> src/store.ts (real wiring) | DOING | PR #11`.
+Registry row: `T010 | … | DONE | PR #11`. **Landed 2027-01-02 as squash `01bbd6b` on `main`** (merged by the
+owner; the `DONE` flip itself rides the follow-up branch `fix/t010.1-patches`, because row N's flip belongs to
+row N+1's branch).
 Acceptance (SPEC §7): *tests + build green **and** a real look in a browser at 390×844; no screen still runs
 on T005 data*. The row text itself names the work: drop the mocks on the schedule and pomodoro screens, own
 `src/usePomodoro.ts`, delete the local sort in `NotesPanel`, retire `MOCK_LIMITS` as a duplicate of
@@ -84,6 +86,8 @@ mutating the landed file. A seed that stayed green is recorded as a finding, not
 | --- | --- | --- | --- |
 | `templates.test.ts` (seed) | `TypeError: Cannot read properties of undefined (reading 'map')` — `SAMPLE_ITEMS` did not exist yet | — | green after the export |
 | `templates.test.ts` (apply) | 11 failed against the pre-dedupe `applyTemplate` | rows byte-identical to the seed | 11 failed |
+| `templates.test.ts` (apply, re-proven on the landed file) | — | day set → ordered array compare (`join(",")`) | 1 failed / 19 passed: `expected 12 to be 11` |
+| | | `no-room` refusal → half-write the group (`fresh.length = free`) | 2 failed / 18 passed: both `expected 'applied' to be 'no-room'` |
 | `usePomodoro.test.ts` | written against a stub, then 3–11 failed per case | no-credit on close | 3 failed |
 | | | pause still claims a running arm | 1 failed |
 | | | skip from idle books a session | 1 failed |
@@ -212,24 +216,49 @@ tools/verify.sh` on this tree: `GATE: PASS (10 pass, 0 skip)`, exit 0, with `typ
   `rgb(22,27,36)`), but nothing reads or writes `tempinum:v1:theme` yet and the initial value is `light`, not
   the `auto` SPEC §6 names. That is T014's, and it is why the baselines stay a light/dark pair.
 
-## Open items for the owner
+## Open items and the owner's dispositions
+
+Ruled 2027-01-02 at the PR #11 review. Items 1–4 were kept off PR #11 on purpose: that PR had just re-shot all
+22 baselines, and a second code change would have forced a second re-shoot. They ship together on
+`fix/t010.1-patches`, documented in `docs/tasks/T010-patch-package.md` — the gate pins task docs to
+`TNNN-<slug>.md` against a real registry row, and `T010.1` is a patch package, not a row.
 
 1. **`endTime <= startTime` is storable.** `validateItem` accepts it, so a row can occupy no time; the
    now-card and the bar divide by that span. `runningItem` happens to exclude such a row, which is the only
    reason the card cannot show `NaN%`. A validation change is a data-contract change (README §6) and needs a nod.
+   → **Ruled: patch before T011.** `validateItem` rejects a row whose end is not strictly after its start and
+   `ItemSheet` says `Giờ kết thúc phải sau giờ bắt đầu.` The consequence the owner accepted with it: a shift
+   that crosses midnight is no longer one row — it becomes two, with two slots and two bells.
 2. **The add-row path has no ceiling guard.** `applyTemplate` refuses when the 50 rows do not fit, but
    `Thêm mới` will happily try to store row 51. The refusal copy is not owned by any row and inventing it
    would be inventing product text.
+   → **Ruled: patch before T011, in the same bundle**, because it is what protects the `slotNumber 0..49`
+   contract. `roomForItem` now guards the sheet before it opens, with the owner's sentence
+   `Đã đạt giới hạn 50/50 mục lịch. Hãy xoá bớt trước khi thêm mới.`
 3. **`Nhập JSON` only toasts.** The button reads `Nhập JSON: khôi phục lịch & ghi chú, giữ nguyên thống kê
    Pomodoro trên máy.` and stops; the real file-picker import has no owning row.
+   → **Ruled: stop the button pretending.** The toast now states the truth. The real import (schema validation
+   plus confirm-before-overwrite) gets **its own registry row after T014** — the owner authorised that row, but
+   minting it also moves the row count the gate pins, so it is raised separately rather than guessed here.
 4. **A corrupt notes key has no banner.** `readNotes` reports `corrupt` and `App` keeps the archive key, but
    only the items banner is rendered.
+   → **Ruled: patch now**, identical to the items banner: `Dữ liệu ghi chú có phần bị hỏng` plus the archive key
+   behind `?dev=1`.
 5. **`Không tìm thấy ghi chú phù hợp.` is printed on a device with zero notes and no search text.** It reads
    as a missed search. New copy needs a nod because the baseline moves.
+   → **Ruled: deferred to T014**, which re-shoots baselines anyway. Split into two sentences: zero notes with an
+   empty search becomes `Chưa có ghi chú nào. Bấm “Ghi chú mới” để thêm.`, while a keyword that matches nothing
+   keeps the current line.
 6. **The status-bar clock and the now-card minutes go stale.** They are read at render time; the screen only
    re-renders on an action or on the pomodoro's own beat. A per-minute tick is a design call, not a bug fix.
+   → **Ruled: deferred to T014 or a small UX row.** A timer aligned to the top of the minute
+   (`60_000 - (Date.now() % 60_000)`) with a `visibilitychange` listener, and no one-second interval while the
+   pomodoro is idle.
 7. **`groupSlotFor` vs SPEC §6's `groupColorFor`.** The shipped name stayed; the spec prose is the drift.
+   → **Ruled: fix `docs/SPEC.md` §6 to the shipped name**, with the commit that closes T010 or at the head of
+   T011. Still owed — this branch carries the registry flip, so say the word and it rides along.
 8. **Settings still prints `Khoá tempinum:v1:theme`** while nothing writes that key (T014).
+   → **Ruled: leave it for T014**, the row that owns theme persistence and `src/appearance.ts`.
 
 ## Rollback
 

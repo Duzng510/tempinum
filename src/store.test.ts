@@ -9,10 +9,12 @@ import {
   RESERVED_NOTIFICATION_IDS,
   buildExport,
   itemsCorruptKey,
+  lowestFree,
   migrateV1Items,
   notificationId,
   parseImport,
   readItems,
+  roomForItem,
   seedIfFresh,
   validateItem,
   writeItems,
@@ -46,6 +48,32 @@ describe("the three limits are declared once", () => {
     expect(validateItem(item({ note: "a".repeat(501) }))).toBeNull();
     expect(validateItem(item({ group: "a".repeat(25) }))).toBeNull();
     expect(validateItem(item({ title: "a".repeat(120) }))?.title).toHaveLength(120);
+  });
+});
+
+describe("a row has to span time", () => {
+  it("refuses a row whose end is not strictly after its start", () => {
+    expect(validateItem(item({ startTime: "09:00", endTime: "09:01" }))?.endTime).toBe("09:01");
+    expect(validateItem(item({ startTime: "09:00", endTime: "09:00" }))).toBeNull();
+    expect(validateItem(item({ startTime: "09:00", endTime: "08:30" }))).toBeNull();
+    expect(validateItem(item({ startTime: "22:00", endTime: "06:00" }))).toBeNull();
+  });
+});
+
+describe("the ceiling a hand-added row reads", () => {
+  it("has room up to the last place and none from it", () => {
+    expect(roomForItem(0)).toBe(true);
+    expect(roomForItem(MAX_ITEMS - 1)).toBe(true);
+    expect(roomForItem(MAX_ITEMS)).toBe(false);
+    expect(roomForItem(MAX_ITEMS + 1)).toBe(false);
+  });
+
+  it("keeps the lowest free number inside the slot range it promises", () => {
+    /* The reason the add path needs a ceiling at all: 50 rows numbered 0..49 leave `lowestFree` with 50,
+       which is outside the slot contract and arms an alert id no row owns. */
+    const packed = Array.from({ length: MAX_ITEMS - 1 }, (_, n) => item({ id: `it-${n}`, slotNumber: n }));
+    expect(lowestFree(new Set(packed.map((i) => i.slotNumber)))).toBe(MAX_SLOT_NUMBER);
+    expect(roomForItem(packed.length)).toBe(true);
   });
 });
 
