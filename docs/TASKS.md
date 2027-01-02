@@ -7,8 +7,8 @@
 | T003 | Repo text in English (UI stays Vietnamese) | DONE | PR #3 |
 | T004 | Vendor prototype + port 32 --md-* tokens to @theme; self-host Be Vietnam Pro; inline-hex law | DONE | PR #4 |
 | T005 | Clone 4 tabs + 4 sheets from the prototype with mock data | DONE | PR #5 |
-| T006 | src/store.ts — schema, keys, export format | TODO | |
-| T007 | src/notes.ts + src/pomodoro.ts + src/syncGuard.ts | TODO | |
+| T006 | src/store.ts — schema, keys, export format | DONE | PR #6 |
+| T007 | src/notes.ts + src/pomodoro.ts + src/syncGuard.ts | DOING | PR #7 |
 | T008 | src/time.ts -> templates.ts -> templateBuckets.ts | TODO | |
 | T009 | src/toastDrag.ts -> src/useToasts.ts | TODO | |
 | T010 | Schedule + pomodoro screens drop mocks and read src/store.ts | TODO | |
