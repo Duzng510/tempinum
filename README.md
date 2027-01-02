@@ -4,7 +4,7 @@ Weekly recurring schedule + Pomodoro that runs offline on Android. Reminders fir
 
 Single user, local only. Data lives in the device's `localStorage`; the only way out is a JSON export. No login, no account, no cloud.
 
-**Status:** through T010 — the prototype's screens are cloned and the schedule, notes and pomodoro screens read the device store (`src/store.ts`, `src/notes.ts`, `src/pomodoro.ts`, `src/usePomodoro.ts`); `src/mock.ts` is deleted. `src/syncGuard.ts` is written and under test, but no screen calls it yet, and there is no Android shell before T011. Features land in roadmap order: `docs/TASKS.md`, spec in `docs/SPEC.md`.
+**Status:** through T010 — the prototype's screens are cloned and the schedule, notes and pomodoro screens read the device store (`src/store.ts`, `src/notes.ts`, `src/pomodoro.ts`, `src/usePomodoro.ts`); `src/mock.ts` is deleted. `src/syncGuard.ts` is written and under test, but no screen calls it yet. From T011 the Android shell is committed (`android/`, `capacitor.config.ts`, the manifest permissions and the two notification id bands), and nothing arms an alert on a device until T013. Features land in roadmap order: `docs/TASKS.md`, spec in `docs/SPEC.md`.
 
 ## Requirements
 
