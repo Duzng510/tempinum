@@ -46,7 +46,7 @@ export type ItemsRead = {
   archiveKey?: string;
 };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -189,8 +189,10 @@ export type ImportOutcome =
       reissuedIds: number;
     };
 
-function newId(): string {
-  return globalThis.crypto?.randomUUID?.() ?? `it-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+/** An id for a row this device created. The fallback exists because a WebView old enough to lack
+    `randomUUID` is a real device state; ids only have to be unique inside one key. */
+export function newId(): string {
+  return globalThis.crypto?.randomUUID?.() ?? `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 /** A file may omit the slot number the machine has to fill in. Judging the row before filling it in
