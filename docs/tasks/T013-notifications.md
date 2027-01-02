@@ -77,6 +77,9 @@ No mutant stayed green.
 
 - `npm run test` → **13 files / 259 tests** green (was 13 / 228 — 31 tests in this file).
 - `npm run typecheck` → exit 0.
+- `bash tools/verify.sh`, run after the three commits with a clean tree → `GATE: PASS (10 pass, 0 skip)`,
+  exit 0, 161 tracked files. The bundle line is the one this row moves: fonts 101528/110000 · css
+  34471/35000 · js 300985/305000 · total 441793/450000 raw B.
 - The plugin's own shape, read from `node_modules/@capacitor/local-notifications`, not guessed: the pending
   call is `getPending()` returning `{notifications}`, an entry carries `id`/`title`/`body`/`schedule` and **no
   `channelId`**, `schedule.on` is a `{weekday, hour, minute, second}` match that the Android side treats as
@@ -85,9 +88,8 @@ No mutant stayed green.
 - The port is not a fiction: `alertsOnDevice` was built and the plugin was imported in node (the probe was
   reverted, `git status` clean). `Capacitor.isNativePlatform()` is `false` there and `getPending()` resolves
   to an empty list, which is exactly the lie `supportsAlerts` exists to refuse.
-- Bundle with this row wired: fonts **101528**/110000 · css **34471**/35000 · js **300985**/305000 · total
-  **441793**/450000 raw B. The Capacitor import is what the js group pays for (+17,923 B over the T012
-  numbers); no cap was changed and none needed changing.
+- Bundle delta against the T012 numbers: css +260 B, js **+17,923 B** — what the Capacitor import costs, since
+  the screens now reach the plugin. No cap was changed and none needed changing.
 - `.github/workflows/build-apk.yml`: YAML parses, every embedded `run` block passes `bash -n`, and the
   platform step prints `android-37` from `android/variables.gradle` on this checkout.
 
