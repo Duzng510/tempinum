@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { DAY_LABELS, MONDAY_FIRST } from "../mock.ts";
+import { DAY_LABELS, MONDAY_FIRST } from "../time.ts";
 
 type Props = {
   counts: number[];

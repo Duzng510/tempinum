@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import type { Note } from "../types.ts";
-import { MOCK_LIMITS, fmtStamp } from "../mock.ts";
+import { LIMITS } from "../store.ts";
+import { sortNotes } from "../notes.ts";
+import { fmtStamp } from "../time.ts";
 import { Icons } from "./icons.tsx";
 
 export type NoteDraft = { text: string; pinned: boolean };
@@ -20,9 +22,9 @@ export function NotesPanel({ notes, onSave, onTogglePin, onDelete }: Props) {
   const [err, setErr] = useState("");
 
   const q = query.trim().toLowerCase();
-  const visible = notes
-    .filter((n) => !q || n.text.toLowerCase().includes(q))
-    .sort((a, b) => (a.pinned !== b.pinned ? (a.pinned ? -1 : 1) : b.updatedAt - a.updatedAt));
+  /* The order is the one the key and the export file use too, so a note cannot sit in a different place
+     on the screen than it does in the backup. */
+  const visible = sortNotes(notes.filter((n) => !q || n.text.toLowerCase().includes(q)));
 
   function open(note: Note | null) {
     setEditingId(note?.id ?? null);
@@ -38,8 +40,8 @@ export function NotesPanel({ notes, onSave, onTogglePin, onDelete }: Props) {
       setErr("Ghi chú rỗng không thể lưu.");
       return;
     }
-    if (text.length > MOCK_LIMITS.note) {
-      setErr(`Tối đa ${MOCK_LIMITS.note} ký tự.`);
+    if (text.length > LIMITS.note) {
+      setErr(`Tối đa ${LIMITS.note} ký tự.`);
       return;
     }
     onSave({ text, pinned: draft.pinned }, editingId);
@@ -122,7 +124,7 @@ export function NotesPanel({ notes, onSave, onTogglePin, onDelete }: Props) {
             <div>
               <div className="flex justify-between text-xs mb-1">
                 <span className="font-semibold text-on-surface">Nội dung</span>
-                <span className="tabular-nums text-on-surface-variant">{draft.text.length}/{MOCK_LIMITS.note}</span>
+                <span className="tabular-nums text-on-surface-variant">{draft.text.length}/{LIMITS.note}</span>
               </div>
               <textarea
                 rows={5}

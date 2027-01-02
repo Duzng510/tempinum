@@ -1,5 +1,6 @@
 import type { Item } from "../types.ts";
-import { dayRangeLabel, groupSlotFor, remindText, slotClass, slotDotClass } from "../mock.ts";
+import { dayRangeLabel, remindText } from "../time.ts";
+import { groupSlotFor, slotClass, slotDotClass } from "../theme.ts";
 import { Icons } from "./icons.tsx";
 
 type Props = {

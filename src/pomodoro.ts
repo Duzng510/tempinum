@@ -2,6 +2,11 @@ import { KEYS, isRecord, type StorageLike } from "./store.ts";
 import type { PomodoroDay, PomodoroStats, RunningSession, StoredPomodoro } from "./types.ts";
 
 export const FOCUS_PRESETS = [15, 25, 50];
+
+/** The length the screen opens on when the device has no session to answer for. The reference starts
+    here too, and the number is a member of `FOCUS_PRESETS` rather than a fourth value. */
+export const DEFAULT_FOCUS_MINUTES = 25;
+
 export const SHORT_BREAK_MINUTES = 5;
 export const LONG_BREAK_MINUTES = 15;
 export const SESSIONS_PER_LONG_BREAK = 4;
