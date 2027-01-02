@@ -3,6 +3,7 @@ import { TestStorage } from "./testLocalStorage.ts";
 import {
   KEYS,
   LIMITS,
+  MAX_SLOT_NUMBER,
   RESERVED_NOTIFICATION_IDS,
   buildExport,
   itemsCorruptKey,
@@ -239,6 +240,32 @@ describe("import", () => {
     if (out.status !== "ok") throw new Error("expected the file to import");
     expect(out.reissuedSlots).toBe(1);
     expect(out.items[0].slotNumber).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("the slot ceiling", () => {
+  it("is declared once and keeps every id it can produce clear of the reserved pair", () => {
+    expect(MAX_SLOT_NUMBER).toBe(50);
+    expect(notificationId(MAX_SLOT_NUMBER, 6)).toBe(1506);
+
+    for (let slot = 0; slot <= MAX_SLOT_NUMBER; slot++) {
+      for (let weekday = 0; weekday <= 6; weekday++) {
+        const id = notificationId(slot, weekday);
+        expect(id).not.toBe(RESERVED_NOTIFICATION_IDS.test);
+        expect(id).not.toBe(RESERVED_NOTIFICATION_IDS.pomodoro);
+      }
+    }
+  });
+
+  it("reissues a row past the ceiling instead of dropping it", () => {
+    const raw = { ...item(), slotNumber: MAX_SLOT_NUMBER + 1 };
+    const out = parseImport(JSON.stringify({ app: "tempinum", version: 4, items: [raw], notes: [] }));
+    if (out.status !== "ok") throw new Error("expected the file to import");
+
+    expect(out.items).toHaveLength(1);
+    expect(out.reissuedSlots).toBe(1);
+    expect(out.items[0].slotNumber).toBeLessThanOrEqual(MAX_SLOT_NUMBER);
+    expect(out.items[0].title).toBe(item().title);
   });
 });
 

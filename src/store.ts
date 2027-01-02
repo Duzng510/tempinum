@@ -22,6 +22,10 @@ export const LIMITS = { title: 120, note: 500, group: 24 } as const;
 
 export const RESERVED_NOTIFICATION_IDS = { test: 999, pomodoro: 950 } as const;
 
+/** The ceiling the owner set on 2027-01-02: a slot number above it is not a row to delete but a number
+    to hand out again, so the limit lives where numbers are assigned and never silently loses a row. */
+export const MAX_SLOT_NUMBER = 50;
+
 /** The arithmetic is fixed by the contract; what keeps 999 and 950 out of its range is the input
     guard in `validateItem`, not a special case here. */
 export function notificationId(slotNumber: number, weekday: number): number {
@@ -201,10 +205,12 @@ export function newId(): string {
 const SLOT_TO_ASSIGN = Number.MAX_SAFE_INTEGER;
 
 function slotOf(raw: unknown): number {
-  return isRecord(raw) && isInt(raw.slotNumber, 0, SLOT_TO_ASSIGN - 1) ? raw.slotNumber : SLOT_TO_ASSIGN;
+  return isRecord(raw) && isInt(raw.slotNumber, 0, MAX_SLOT_NUMBER) ? raw.slotNumber : SLOT_TO_ASSIGN;
 }
 
-function lowestFree(taken: Set<number>): number {
+/** The smallest number nobody is using. Exported because appending a timetable must count free numbers
+    exactly the way importing one does, or the two paths hand out the same slot twice. */
+export function lowestFree(taken: Set<number>): number {
   let n = 0;
   while (taken.has(n)) n += 1;
   return n;
