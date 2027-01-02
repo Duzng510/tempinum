@@ -3,6 +3,9 @@ import { TestStorage } from "./testLocalStorage.ts";
 import {
   KEYS,
   LIMITS,
+  MAX_ALARMS_PER_DAY,
+  MAX_ITEMS,
+  MAX_SLOT_NUMBER,
   RESERVED_NOTIFICATION_IDS,
   buildExport,
   itemsCorruptKey,
@@ -239,6 +242,40 @@ describe("import", () => {
     if (out.status !== "ok") throw new Error("expected the file to import");
     expect(out.reissuedSlots).toBe(1);
     expect(out.items[0].slotNumber).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("the slot ceiling", () => {
+  it("counts fifty rows whose indices stop at 49", () => {
+    expect(MAX_ITEMS).toBe(50);
+    expect(MAX_SLOT_NUMBER).toBe(49);
+    expect(MAX_SLOT_NUMBER).toBe(MAX_ITEMS - 1);
+    expect(notificationId(MAX_SLOT_NUMBER, 6)).toBe(1496);
+
+    for (let slot = 0; slot <= MAX_SLOT_NUMBER; slot++) {
+      for (let weekday = 0; weekday <= 6; weekday++) {
+        const id = notificationId(slot, weekday);
+        expect(id).not.toBe(RESERVED_NOTIFICATION_IDS.test);
+        expect(id).not.toBe(RESERVED_NOTIFICATION_IDS.pomodoro);
+      }
+    }
+  });
+
+  it("doubles the row count for the alarms-per-day ceiling", () => {
+    expect(MAX_ALARMS_PER_DAY).toBe(100);
+    expect(MAX_ALARMS_PER_DAY).toBe(MAX_ITEMS * 2);
+  });
+
+  it("keeps the last legal index and reissues the first overflow instead of dropping it", () => {
+    const rows = [item({ id: "it-last", slotNumber: MAX_SLOT_NUMBER }), item({ id: "it-over", slotNumber: MAX_ITEMS })];
+    const out = parseImport(JSON.stringify({ app: "tempinum", version: 4, items: rows, notes: [] }));
+    if (out.status !== "ok") throw new Error("expected the file to import");
+
+    expect(out.items).toHaveLength(2);
+    expect(out.items[0].slotNumber).toBe(MAX_SLOT_NUMBER);
+    expect(out.items[1].slotNumber).toBeLessThanOrEqual(MAX_SLOT_NUMBER);
+    expect(out.items[1].title).toBe(item().title);
+    expect(out.reissuedSlots).toBe(1);
   });
 });
 

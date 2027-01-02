@@ -1,6 +1,13 @@
-import type { Item, Note, PomodoroDay, TemplateBloc, TemplateKey } from "./types.ts";
+import type { Item, Note, PomodoroDay } from "./types.ts";
 
 /** The screen mock: every value the UI shows before the real datastore exists, and no logic. */
+
+/** The clock, the day labels, the two timetables and the day parts moved to the modules the contract
+    names for them. The screens still read this file until they are rewired, so the names are handed on
+    rather than copied — a copy would be a second owner of one fact. */
+export { DAY_LABELS, dayRangeLabel, remindText, toMin } from "./time.ts";
+export { TEMPLATES as MOCK_TEMPLATES } from "./templates.ts";
+export { DAY_PARTS as MOCK_BUCKET_LABELS } from "./templateBuckets.ts";
 
 export const MOCK_LIMITS = { title: 120, note: 500, group: 24 } as const;
 
@@ -15,8 +22,6 @@ export const MOCK_TOAST = {
   guardPx: 8,
   minResumeMs: 600,
 } as const;
-
-export const DAY_LABELS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"] as const;
 
 /* getDay() indexes listed Monday first, so the day strip and the item sheet's own picker cannot drift
    apart. A selection still travels as the real getDay() number the data contract stores. */
@@ -66,44 +71,6 @@ export const MOCK_NOTES: Note[] = [
   { id: "n-3", text: "Tài liệu ôn tập SQL: generated column được tính trước table CHECK nên cần kiểm tra jsonb_typeof.", createdAt: Date.now() - HOUR_MS * 6, updatedAt: Date.now() - HOUR_MS * 6, pinned: false },
 ];
 
-export const MOCK_TEMPLATES: Record<TemplateKey, TemplateBloc[]> = {
-  student: [
-    { title: "Thức dậy & vệ sinh cá nhân", startTime: "05:30", endTime: "06:00", enabled: true, colorId: 2, group: "Cá nhân" },
-    { title: "Tập thể dục buổi sáng", startTime: "06:00", endTime: "06:45", enabled: false, colorId: 1, group: "Sức khỏe" },
-    { title: "Ăn sáng & xem bài giảng", startTime: "06:45", endTime: "07:30", enabled: false, colorId: 3, group: "Cá nhân" },
-    { title: "Học trên lớp / Tự học sâu", startTime: "07:30", endTime: "11:30", enabled: true, colorId: 0, group: "Học tập" },
-    { title: "Ăn trưa & nghỉ ngơi", startTime: "11:30", endTime: "13:00", enabled: false, colorId: 3, group: "Cá nhân" },
-    { title: "Bài tập nhóm & thực hành", startTime: "13:00", endTime: "15:30", enabled: true, colorId: 5, group: "Dự án" },
-    { title: "Ôn ngoại ngữ", startTime: "15:30", endTime: "17:00", enabled: false, colorId: 0, group: "Học tập" },
-    { title: "Vận động chiều", startTime: "17:00", endTime: "18:30", enabled: false, colorId: 4, group: "Sức khỏe" },
-    { title: "Nấu ăn & bữa tối", startTime: "18:30", endTime: "19:30", enabled: false, colorId: 3, group: "Cá nhân" },
-    { title: "Tự học buổi tối (Pomodoro)", startTime: "19:30", endTime: "21:45", enabled: true, colorId: 0, group: "Học tập" },
-    { title: "Đọc sách nhẹ nhàng", startTime: "21:45", endTime: "22:45", enabled: false, colorId: 6, group: "Cá nhân" },
-    { title: "Tổng kết & đi ngủ", startTime: "22:45", endTime: "23:30", enabled: true, colorId: 7, group: "Cá nhân" },
-  ],
-  worker: [
-    { title: "Thức dậy & chuẩn bị", startTime: "05:30", endTime: "06:15", enabled: true, colorId: 2, group: "Cá nhân" },
-    { title: "Đi bộ / Giãn cơ", startTime: "06:15", endTime: "07:00", enabled: false, colorId: 1, group: "Sức khỏe" },
-    { title: "Ăn sáng & di chuyển", startTime: "07:00", endTime: "08:00", enabled: false, colorId: 3, group: "Cá nhân" },
-    { title: "Công việc sâu buổi sáng", startTime: "08:00", endTime: "11:30", enabled: true, colorId: 5, group: "Dự án" },
-    { title: "Ăn trưa & nghỉ ngơi", startTime: "11:30", endTime: "13:00", enabled: false, colorId: 3, group: "Cá nhân" },
-    { title: "Họp & xử lý đầu việc", startTime: "13:00", endTime: "16:00", enabled: false, colorId: 0, group: "Dự án" },
-    { title: "Rà soát cuối ngày", startTime: "16:00", endTime: "17:30", enabled: true, colorId: 7, group: "Dự án" },
-    { title: "Tập luyện chiều", startTime: "17:30", endTime: "19:00", enabled: false, colorId: 4, group: "Sức khỏe" },
-    { title: "Bữa tối & gia đình", startTime: "19:00", endTime: "20:00", enabled: false, colorId: 3, group: "Cá nhân" },
-    { title: "Học nâng cao", startTime: "20:00", endTime: "21:30", enabled: false, colorId: 0, group: "Học tập" },
-    { title: "Thư giãn & đọc sách", startTime: "21:30", endTime: "22:30", enabled: false, colorId: 6, group: "Cá nhân" },
-    { title: "Chuẩn bị ngủ", startTime: "22:30", endTime: "23:15", enabled: true, colorId: 7, group: "Cá nhân" },
-  ],
-};
-
-export const MOCK_BUCKET_LABELS = [
-  { label: "Sáng (< 11:00)", startMin: 0, endMin: 11 * 60 },
-  { label: "Trưa (11:00–13:59)", startMin: 11 * 60, endMin: 14 * 60 },
-  { label: "Chiều (14:00–17:59)", startMin: 14 * 60, endMin: 18 * 60 },
-  { label: "Tối (≥ 18:00)", startMin: 18 * 60, endMin: 24 * 60 },
-] as const;
-
 /** Device-local `YYYY-MM-DD`, newest last — the seven columns of the mini bar chart. */
 export function mockPomodoroDays(): Record<string, PomodoroDay> {
   const minutes = [25, 50, 75, 25, 0, 100, 50];
@@ -133,35 +100,6 @@ export const MOCK_POMODORO = {
 
 /** The archive key the corrupt banner names when the stored bytes could not be decoded. */
 export const MOCK_CORRUPT_KEY = "tempinum:v2:items:corrupt:1766985240000";
-
-export const toMin = (hhmm: string) => {
-  const [h, m] = String(hhmm).split(":").map(Number);
-  return (h || 0) * 60 + (m || 0);
-};
-
-/** Consecutive days collapse into a span; all seven read "Mỗi ngày". */
-export function dayRangeLabel(days: number[]): string {
-  const uniq = [...new Set(days)].sort((a, b) => a - b);
-  if (uniq.length === 7) return "Mỗi ngày";
-  if (uniq.length === 0) return "Không lặp";
-  const set = new Set(uniq);
-  if (uniq.length === 3 && set.has(5) && set.has(6) && set.has(0)) return "T6–CN";
-  const out: string[] = [];
-  let s = uniq[0];
-  let p = uniq[0];
-  for (let i = 1; i < uniq.length; i++) {
-    if (uniq[i] === p + 1) p = uniq[i];
-    else {
-      out.push(s === p ? DAY_LABELS[s] : `${DAY_LABELS[s]}–${DAY_LABELS[p]}`);
-      s = p = uniq[i];
-    }
-  }
-  out.push(s === p ? DAY_LABELS[s] : `${DAY_LABELS[s]}–${DAY_LABELS[p]}`);
-  return out.join(", ");
-}
-
-export const remindText = (minutes: number | string) =>
-  Number(minutes) === 0 ? "Đúng giờ" : `Trước ${minutes}p`;
 
 export function fmtStamp(ts: number): string {
   const d = new Date(ts);

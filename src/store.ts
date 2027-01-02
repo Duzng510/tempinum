@@ -22,6 +22,20 @@ export const LIMITS = { title: 120, note: 500, group: 24 } as const;
 
 export const RESERVED_NOTIFICATION_IDS = { test: 999, pomodoro: 950 } as const;
 
+/** The ceiling the owner set on 2027-01-02: how many rows a schedule may hold. A device never stores
+    more than this, so the highest slot number a row can carry is one less — counted from zero. */
+export const MAX_ITEMS = 50;
+
+/** The inclusive upper bound of `slotNumber`. Kept as `MAX_ITEMS - 1` so the count and the index range
+    cannot drift apart: 50 places are numbered 0 through 49, and 49 is the last one that exists. */
+export const MAX_SLOT_NUMBER = MAX_ITEMS - 1;
+
+/** What the owner set on 2027-01-02: the row ceiling doubled, because a row is counted as arming two
+    bells on a day — its start and its remind-before. It stays clear of Android's concurrent-alarm
+    ceiling, and a device that disagrees during the real-device test changes this line and nothing else.
+    How the two bells are named is `src/notifications.ts` (T013), which must not pick its own ceiling. */
+export const MAX_ALARMS_PER_DAY = MAX_ITEMS * 2;
+
 /** The arithmetic is fixed by the contract; what keeps 999 and 950 out of its range is the input
     guard in `validateItem`, not a special case here. */
 export function notificationId(slotNumber: number, weekday: number): number {
@@ -201,10 +215,12 @@ export function newId(): string {
 const SLOT_TO_ASSIGN = Number.MAX_SAFE_INTEGER;
 
 function slotOf(raw: unknown): number {
-  return isRecord(raw) && isInt(raw.slotNumber, 0, SLOT_TO_ASSIGN - 1) ? raw.slotNumber : SLOT_TO_ASSIGN;
+  return isRecord(raw) && isInt(raw.slotNumber, 0, MAX_SLOT_NUMBER) ? raw.slotNumber : SLOT_TO_ASSIGN;
 }
 
-function lowestFree(taken: Set<number>): number {
+/** The smallest number nobody is using. Exported because appending a timetable must count free numbers
+    exactly the way importing one does, or the two paths hand out the same slot twice. */
+export function lowestFree(taken: Set<number>): number {
   let n = 0;
   while (taken.has(n)) n += 1;
   return n;

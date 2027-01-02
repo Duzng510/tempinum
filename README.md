@@ -4,7 +4,7 @@ Weekly recurring schedule + Pomodoro that runs offline on Android. Reminders fir
 
 Single user, local only. Data lives in the device's `localStorage`; the only way out is a JSON export. No login, no account, no cloud.
 
-**Status:** skeleton (T001) — Vite + React + TypeScript build only. Features land in roadmap order: `docs/TASKS.md`, spec in `docs/SPEC.md`.
+**Status:** through T007 — the prototype's screens are cloned and run on mock data, and the storage spine (`src/store.ts`, `src/notes.ts`, `src/pomodoro.ts`, `src/syncGuard.ts`) is written and under test. No screen reads that spine before T010 and there is no Android shell before T011. Features land in roadmap order: `docs/TASKS.md`, spec in `docs/SPEC.md`.
 
 ## Requirements
 
@@ -44,7 +44,7 @@ Copyable without reading `src/`. Types live in `src/types.ts`; the three item li
 | Field | Type | Rule |
 | --- | --- | --- |
 | `id` | string | unique |
-| `slotNumber` | integer | >= 0, unique — seeds notification IDs |
+| `slotNumber` | integer | 0-49, unique — seeds notification IDs |
 | `title` | string | <= 120 characters |
 | `daysOfWeek` | integer[] | 0 = Sunday ... 6 = Saturday |
 | `startTime` | string | `HH:MM` (24h) |
@@ -63,7 +63,7 @@ Limits declared once in `src/store.ts`: title 120, note 500, group 24.
 
 Reserved IDs: `999` = test button, `950` = pomodoro. Neither reserved ID may be produced by the slot formula.
 
-The formula cannot collide for `0 <= weekday <= 6` and `slotNumber >= 0` — validation happens in the input parser, the arithmetic is not patched. Max slot count and alerts per day: not decided yet (owner).
+The formula cannot collide for `0 <= weekday <= 6` and `slotNumber >= 0` — validation happens in the input parser, the arithmetic is not patched. The schedule holds at most **50 rows** (owner, 2027-01-02); numbered from 0, that is `slotNumber` **0-49**, declared as `MAX_ITEMS` and `MAX_SLOT_NUMBER = MAX_ITEMS - 1` in `src/store.ts`. A row outside 0-49 is re-assigned like a missing one, never dropped. Alerts per day: **100** (`MAX_ALARMS_PER_DAY` in `src/store.ts`, 50 rows x at most two bells each) — a single constant, chosen to stay clear of Android's concurrent-alarm ceiling and re-tuned on a real device if it disagrees.
 
 ### Migration v1 -> v2
 
@@ -92,7 +92,7 @@ Bytes the app cannot decode (broken JSON, value not an array, row failing the sc
 - Import restores schedule + notes but leaves the device's pomodoro statistics intact. A running pomodoro never travels in a file (`endsAt` is an absolute stamp from another machine) — the toast says so.
 - `"items": []` is a backup of a cleaned schedule and restores exactly that. A file whose rows are all invalid is rejected (importing it would be a wipe).
 - Missing or duplicate `slotNumber` is re-assigned; duplicate `id` gets a new id; the import reports how many were re-assigned.
-- Three sample items load only when neither items key has ever existed — deleting all items never re-seeds.
+- Eight sample items load only when neither items key has ever existed — deleting all items never re-seeds. The eight are the rows the pinned prototype ships (`docs/ui/prototype.html:906-913`, `slotNumber` 1-8).
 
 ### Note
 
