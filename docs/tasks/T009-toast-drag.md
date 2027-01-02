@@ -1,6 +1,9 @@
 # T009 — `src/toastDrag.ts`, `src/useToasts.ts`
 
-Registry row: `T009 | src/toastDrag.ts -> src/useToasts.ts | DOING | PR #10`.
+Registry row: `T009 | src/toastDrag.ts -> src/useToasts.ts | DONE | PR #10`.
+**Landing (measured 2027-01-02):** the owner squash-merged PR #10 into `main` as `ff50a80`; `main` was fetched
+before this line was written, and the merge SHA lives here rather than in the registry cell, because the
+registry check pins a DONE cell to `^PR #[0-9]+$` and `PR #10 @ ff50a80` would turn it red.
 Acceptance (SPEC §7): *thresholds are named constants; the drag file holds no DOM; a drag over 8px
 swallows `click`*. SPEC §6 "Toasts" adds the behaviour those constants carry: at most three cards of six
 seconds, a card that is a real button, one-to-one finger following, a release past a third of the card
