@@ -38,3 +38,16 @@ export interface ExportFile {
   notes: Note[];
   pomodoro?: PomodoroStats;
 }
+
+/** One bloc of a built-in timetable. The two timetables live in `src/templates.ts`; the shape is
+    declared here because the edit sheet and the template preview both read it. */
+export interface TemplateBloc {
+  title: string;
+  startTime: string;
+  endTime: string;
+  enabled: boolean;
+  colorId: number;
+  group: string;
+}
+
+export type TemplateKey = "student" | "worker";
