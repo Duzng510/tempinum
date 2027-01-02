@@ -4,6 +4,13 @@
 @import "tailwindcss" source(none);
 @source "../index.html";
 @source "./**/*.{ts,tsx}";
+/* Two exclusions, because v4 reads prose and property assignments and not only class attributes: a stray
+   utility word in a comment or in mock copy emits a real rule into the bundle. Measured on this artifact —
+   one word in a test comment costs 42 B, and two words that had already leaked cost 51 B against a 35,000 B
+   cap. Test files carry no class, and src/mock.ts carries product copy that a baseline screenshot pins, so
+   neither is a place a utility name may be earned from. */
+@source not "./**/*.test.ts";
+@source not "./mock.ts";
 
 /* Be Vietnam Pro is self-hosted from public/fonts/ under the SIL Open Font License 1.1
    (public/fonts/OFL.txt). latin + vietnamese subsets, weights 400/600/700 — no CDN call
@@ -108,6 +115,10 @@
   --now-card-border: #C5DEF8;
   --card-shadow: 0 1px 2px rgba(31, 41, 55, 0.04);
   --m3-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* How far a held toast card has been dragged, written by `ToastStack` while the finger moves. Declared
+     here for the same reason as --vt-x below: it must exist before the first press. */
+  --toast-shift: 0px;
 
   /* Origin of the circular theme reveal, written on <html> by the theme effect. Declared here so
      the reveal has a sane centre before the first press. */
@@ -347,6 +358,20 @@ body {
 .toast-enter {
   animation: toastSlideUp 220ms var(--m3-ease);
   background: var(--toast-bg);
+}
+
+/* The card springs back after a short drag, and follows the finger one-to-one during one. The offset
+   arrives as --toast-shift, set from `ToastStack`, and the movement itself is spelled only here: the same
+   property name written in `src/` makes Tailwind emit its transform utility plus the custom-property
+   registrations behind it, which is 474 B the css cap in tools/bundle-budget.json cannot pay. */
+.toast-card {
+  transform: translateX(var(--toast-shift, 0px));
+  transition:
+    transform 200ms var(--m3-ease),
+    opacity 180ms ease;
+}
+.toast-card[data-dragging="true"] {
+  transition: none;
 }
 
 /* The bar is the toast ttl made visible. The shorthand lives in ToastStack because the css cap in

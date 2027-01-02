@@ -14,15 +14,6 @@ export const MOCK_LIMITS = { title: 120, note: 500, group: 24 } as const;
 const HOUR_MS = 3_600_000;
 const DAY_MS = 86_400_000;
 
-export const MOCK_TOAST = {
-  max: 3,
-  ttlMs: 6000,
-  dismissRatio: 1 / 3,
-  flickVelPxPerMs: 0.45,
-  guardPx: 8,
-  minResumeMs: 600,
-} as const;
-
 /* getDay() indexes listed Monday first, so the day strip and the item sheet's own picker cannot drift
    apart. A selection still travels as the real getDay() number the data contract stores. */
 export const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0] as const;
