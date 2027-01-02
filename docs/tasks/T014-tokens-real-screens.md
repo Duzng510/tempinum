@@ -64,7 +64,8 @@ row title and regular under it.
 Every clause above was seeded in a byte-identical copy of the tree (`/tmp/t014-tree`) with `T014` flipped to
 `DONE` locally — the flip is *not* committed, because the registry law lands row N's `DONE` on row N+1's
 branch — and the gate was run per seed. A seed only counts when the mutation itself is proven present in the
-file before the run. Log `/tmp/t014-probe2.log`, all measured 2027-01-02.
+file before the run. The scratch tree was re-synced from the landed commit and the whole ledger re-run
+against it, so these are the guards as they ship. Log `/tmp/t014-probe2.log`, all measured 2027-01-02.
 
 Clean flipped tree first: `GATE: PASS (11 pass, 0 skip)` with `PASS scale and ladder (8 roles, 6-rung ladder
 monotonic in 2 themes, forms noValidate)`.
