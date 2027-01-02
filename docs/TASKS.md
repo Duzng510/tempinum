@@ -16,6 +16,6 @@
 | T012 | Alert sync by diff (alertDiff) | DONE | PR #14 |
 | T013 | src/notifications.ts | DOING | PR #15 |
 | T014 | Re-check tokens + type scale on real screens | TODO | |
-| T015 | Bottom nav on real data + split App.tsx into screens | TODO | |
+| T015 | Bottom nav on real data + split App.tsx into screens; also arms the pomodoro bell on the reserved id 950 at every phase change (owner, 2027-01-02, folded in from the T013 report) | TODO | |
 | T016 | Capacitor + APK; first device smoke; release signing uses the four settled secret names ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD | TODO | |
 | T017 | README Licence + holder/year | TODO | |

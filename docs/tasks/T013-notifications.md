@@ -121,9 +121,9 @@ decide:
   the defect this row exists to remove.
 - **The `.github/workflows/build-apk.yml` delegation covers that one file.** §3 still reserves any other
   workflow landing for the owner.
-- Two items stayed open because this row refused to invent scope for them: the pomodoro bell (`950`) has no
-  owning row, and the header chip's static green dot is styling on a pinned baseline. Both need a decision,
-  not a silent fix.
+- Two items stayed open because this row refused to invent scope for them. The owner then answered one of
+  them: the pomodoro bell (`950`) is **folded into T015** (2027-01-02), and the header chip's static green dot
+  is still untouched because moving it is styling on a pinned baseline.
 
 ## Not measured
 
@@ -136,13 +136,14 @@ decide:
    `minute` come back or the entry arrives time-blind — is measured on a phone. The `-1` pair is the guard for
    the second case, not a proof of the first.
 3. **The pomodoro bell (id `950`) is still never armed.** §6 describes a session-end re-arm through that id;
-   no row in the registry owns writing that call, and this row did not invent one. It is listed below as owed.
+   this row did not invent the call, and the owner assigned it to T015 on 2027-01-02.
 
 ## Owed to the next row
 
 - The pomodoro alert: `usePomodoro` has to ask for a bell on `RESERVED_NOTIFICATION_IDS.pomodoro` at every
-  phase change, and the sentence that promises it must come from the same report. This needs an owner's row —
-  the registry has no clause naming it.
+  phase change, and the sentence that promises it must come from the same report. **The owner folded this
+  into T015 on 2027-01-02**, so the row that splits the screens also lands the call — it is a clause of T015
+  now, not an unowned gap.
 - The header chip keeps its static green dot, which claims agreement before anyone presses it. Making it
   reflect the last report is a styling change on a pinned baseline, so it waits for the owner's nod.
 - The device checklist sentence *"Đồng bộ lại báo thức"* is now a real button press with a real answer; the
