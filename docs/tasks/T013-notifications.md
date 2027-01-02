@@ -112,6 +112,19 @@ decide:
 - `paths-ignore` for `docs/**` and top-level markdown is legal on this job and not on the gate one: this
   build is a product, `verify` is the check a PR waits on.
 
+## Owner decisions on this row
+
+- **The six Vietnamese answer sentences are approved verbatim (2027-01-02)** — the owner read the list in the
+  PR body and approved all of them unchanged. They are recorded as contract in `docs/SPEC.md` §6 rather than
+  left in a pull-request comment, so a later row cannot re-open them by accident. The deleted claim they
+  replace — *"Đồng bộ lại báo thức bằng diff thành công."* — announced a write that never happened, which is
+  the defect this row exists to remove.
+- **The `.github/workflows/build-apk.yml` delegation covers that one file.** §3 still reserves any other
+  workflow landing for the owner.
+- Two items stayed open because this row refused to invent scope for them: the pomodoro bell (`950`) has no
+  owning row, and the header chip's static green dot is styling on a pinned baseline. Both need a decision,
+  not a silent fix.
+
 ## Not measured
 
 1. **The whole file has never run against Android.** No SDK, no JDK 21 and no device here, so
