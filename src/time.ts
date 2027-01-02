@@ -13,7 +13,7 @@ export function toMin(hhmm: string): number {
   return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
 }
 
-/** Consecutive days collapse into one span. A bloc on all seven reads "Mỗi ngày", and a bloc on none
+/** Consecutive days merge into one span. A bloc on all seven reads "Mỗi ngày", and a bloc on none
     repeats nothing at all. */
 export function dayRangeLabel(days: number[]): string {
   const uniq = [...new Set(days)].sort((a, b) => a - b);

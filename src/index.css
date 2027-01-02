@@ -4,6 +4,13 @@
 @import "tailwindcss" source(none);
 @source "../index.html";
 @source "./**/*.{ts,tsx}";
+/* Two exclusions, because v4 reads prose and property assignments and not only class attributes: a stray
+   utility word in a comment or in mock copy emits a real rule into the bundle. Measured on this artifact —
+   one word in a test comment costs 42 B, and two words that had already leaked cost 51 B against a 35,000 B
+   cap. Test files carry no class, and src/mock.ts carries product copy that a baseline screenshot pins, so
+   neither is a place a utility name may be earned from. */
+@source not "./**/*.test.ts";
+@source not "./mock.ts";
 
 /* Be Vietnam Pro is self-hosted from public/fonts/ under the SIL Open Font License 1.1
    (public/fonts/OFL.txt). latin + vietnamese subsets, weights 400/600/700 — no CDN call
