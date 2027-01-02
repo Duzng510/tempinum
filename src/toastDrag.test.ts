@@ -102,6 +102,15 @@ describe("endDrag: the release decision", () => {
     expect(endDrag(moveDrag(unmeasured, 50), { width: -1, now: 1_200 }).action).toBe("spring-back");
   });
 
+  it("keeps reading a flick for a card it cannot measure", () => {
+    /* The width guard belongs to the distance verdict alone: velocity is px over ms, a measurement the
+       card never participates in. A zero-width card must stay swipeable, or an unmeasured card is stuck. */
+    const quick = beginDrag(0, 1_000);
+    expect(endDrag(moveDrag(quick, 30), { width: 0, now: 1_060 }).action).toBe("dismiss");
+    expect(endDrag(moveDrag(quick, -30), { width: -1, now: 1_060 }).action).toBe("dismiss");
+    expect(endDrag(moveDrag(quick, 300), { width: 0, now: 1_020 }).action).toBe("dismiss");
+  });
+
   it("hands the release back the offset the card is sitting at", () => {
     const drag = beginDrag(500, 1_000);
     expect(endDrag(moveDrag(drag, 560), { width: CARD_W, now: 1_100 }).dx).toBe(60);
@@ -121,6 +130,29 @@ describe("fadeOpacity", () => {
 
   it("stays solid for a card with no measured width", () => {
     expect(fadeOpacity(80, 0)).toBe(1);
+  });
+
+  it("never hands back a number a style attribute cannot read", () => {
+    /* Without the guard a zero width divides twice: dx / 0 is an Infinity and 0 / 0 is a NaN. A NaN
+       written into `opacity` makes the browser ignore the whole declaration, so the card stops fading
+       rather than fading wrong — and it is invisible in every console. */
+    for (const width of [0, -1, -CARD_W]) {
+      for (const dx of [0, 1, -1, 80, -CARD_W, CARD_W * 4]) {
+        expect(Number.isFinite(fadeOpacity(dx, width))).toBe(true);
+        expect(fadeOpacity(dx, width)).toBe(1);
+      }
+    }
+  });
+
+  it("keeps every measured card between the floor and solid", () => {
+    for (const width of [1, 40, CARD_W, 4_000]) {
+      for (const dx of [0, 1, -1, width, width * 10, -width * 10]) {
+        const value = fadeOpacity(dx, width);
+        expect(Number.isFinite(value)).toBe(true);
+        expect(value).toBeGreaterThanOrEqual(MIN_OPACITY);
+        expect(value).toBeLessThanOrEqual(1);
+      }
+    }
   });
 });
 
